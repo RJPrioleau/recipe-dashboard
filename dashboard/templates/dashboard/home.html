@@ -14,15 +14,27 @@
 
         <section>
             <h2>Recently Cooked</h2>
-            <p>{{ dashboard.last_cooked_meal.name }}</p>
-            <p>Cooked on {{ dashboard.last_cooked_meal.cooked_on }}</p>
+            {% if dashboard.last_cooked_meal %}
+                <p>{{ dashboard.last_cooked_meal.name }}</p>
+                <p>Cooked on {{ dashboard.last_cooked_meal.cooked_on }}</p>
+            {% else %}
+                <p>No meals have been marked as cooked yet.</p>
+            {% endif %}
         </section>
 
         <section>
             <h2>Suggested Next Meal</h2>
-            <p>{{ dashboard.suggested_meal.name }}</p>
-            <p>Last cooked on {{ dashboard.suggested_meal.last_cooked_on }}</p>
-            <p>{{ dashboard.suggested_meal.reason }}</p>
+            {% if dashboard.suggested_meal %}
+                <p>{{ dashboard.suggested_meal.name }}</p>
+                {% if dashboard.suggested_meal.last_cooked_on %}
+                    <p>Last cooked on {{ dashboard.suggested_meal.last_cooked_on }}</p>
+                {% else %}
+                    <p>This meal has not been cooked yet.</p>
+                {% endif %}
+                <p>{{ dashboard.suggested_meal.reason }}</p>
+            {% else %}
+                <p>No active meals are available for suggestions yet.</p>
+            {% endif %}
         </section>
     </main>
 </body>
