@@ -56,6 +56,22 @@ The dashboard displays:
 - The last date the suggested meal was cooked.
 - A brief explanation of why the meal was suggested.
 
+### Current Dashboard Suggestion Rule
+
+The current dashboard suggestion uses a simple, deterministic recency rule:
+
+1. Consider active meals only.
+2. Prefer meals that have never been cooked.
+3. When multiple meals have never been cooked, choose the first alphabetically.
+4. Otherwise, choose the meal cooked least recently.
+5. Break equal-date ties alphabetically.
+6. When only one active meal exists, suggest it even if it is the most recently cooked meal.
+
+This is the approved rule for the current dashboard slice, not the final
+recommendation strategy. Future pantry and food-waste work may prioritize meals
+that use recently purchased ingredients or ingredients that should be used
+before they spoil.
+
 ## Cooking History
 
 Opening or viewing a meal or recipe does not count as cooking it.
@@ -212,7 +228,7 @@ Items in this section are not automatically approved for later development.
 - Recipe archiving behavior
 - Recipe deletion behavior
 - Meal rating scale and whether recipe-level ratings belong in a later version
-- Exact suggestion-selection and cold-start behavior
+- Suggestion behavior beyond the current recency-based dashboard rule
 - Recipe scaling normalization and exception rules
 - Exact imported-document extraction and review behavior
 - How an external or imported source becomes a complete suggestible meal and its component recipes

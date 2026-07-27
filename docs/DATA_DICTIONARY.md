@@ -564,9 +564,14 @@ A meal suggestion includes at least:
 
 The first usable version suggests complete saved or imported meals. It does not invent new combinations of recipes.
 
+The current dashboard selects among active meals by preferring meals that have
+never been cooked and then meals cooked least recently. Alphabetical order
+breaks ties. This initial rule may later incorporate pantry availability,
+recent grocery purchases, and food-waste priorities.
+
 Questions still requiring product decisions:
 
-- How a single suggestion is selected
+- How suggestion selection evolves beyond the current recency-based rule
 - Whether the operator can request another suggestion
 - Whether dismissed suggestions are remembered
 - What happens when no cooking history exists
