@@ -23,5 +23,12 @@ class CookingHistoryEntry(models.Model):
         ordering = ["-cooked_on", "-created_at"]
         verbose_name_plural = "cooking history entries"
 
+        constraints = [
+            models.UniqueConstraint(
+                fields=["meal", "cooked_on"],
+                name="unique_cooking_history_meal_date",
+            ),
+        ]
+
     def __str__(self):
         return f"{self.meal} cooked on {self.cooked_on}"

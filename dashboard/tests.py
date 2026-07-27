@@ -1,5 +1,7 @@
 from datetime import date
 
+from django.core.exceptions import ValidationError
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -84,3 +86,20 @@ class HomeViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "No meals have been marked as cooked yet.")
         self.assertContains(response, "No active meals are available for suggestions yet.")
+
+
+class CookingHistoryEntryModelTests(TestCase):
+    def test_duplicate_meal_and_cooking_date_is_invalid(self):
+        meal = Meal.objects.create(name="Beef Stew")
+
+        CookingHistoryEntry.objects.create(
+            meal=meal,
+            cooked_on=date(2026, 7, 27),
+        )
+
+        duplicate_entry = CookingHistoryEntry(
+            meal=meal,
+            cooked_on=date(2026, 7, 27),
+        )
+        with self.assertRaises(ValidationError):
+            duplicate_entry.full_clean()
