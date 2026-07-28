@@ -12,6 +12,14 @@
         <h1>Recipe Dashboard</h1>
         <p>Choose what to cook next.</p>
 
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p class="message {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
         <section>
             <h2>Recently Cooked</h2>
             {% if dashboard.last_cooked_meal %}
@@ -40,7 +48,7 @@
         <section>
             <h2>Mark as Cooked</h2>
 
-            <form method="post">
+            <form method="post" action="{% url 'mark_as_cooked' %}">
                 {% csrf_token %}
                 {{ mark_as_cooked_form.as_p }}
                 <button type="submit">Mark as Cooked</button>

@@ -1,12 +1,12 @@
 from datetime import date, timedelta
 
 from django.core.exceptions import ValidationError
-
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import CookingHistoryEntry, Meal
 from .forms import MarkAsCookedForm
+from .models import CookingHistoryEntry, Meal
+
 
 class HomeViewTests(TestCase):
     def test_home_page_displays_dashboard_summary(self):
@@ -41,6 +41,7 @@ class HomeViewTests(TestCase):
         self.assertContains(response, "Beef Tacos with Spanish Rice")
         self.assertContains(response, "Mark as Cooked")
         self.assertContains(response, 'type="date"')
+        self.assertContains(response, f'action="{reverse("mark_as_cooked")}"')
         self.assertContains(response, "June 30, 2026")
         self.assertContains(
             response,
@@ -182,6 +183,7 @@ class MarkAsCookedFormTests(TestCase):
         )
         self.assertTrue(form.is_valid(), form.errors)
 
+
 class MarkAsCookedViewTests(TestCase):
     def test_valid_submission_creates_history_and_redirects_home(self):
         meal = Meal.objects.create(name="Beef Stew")
@@ -201,11 +203,47 @@ class MarkAsCookedViewTests(TestCase):
         self.assertEqual(history_entry.meal, meal)
         self.assertEqual(history_entry.cooked_on, cooked_on)
 
+    def test_valid_submission_confirms_entry_and_updates_dashboard(self):
+        meal = Meal.objects.create(name="Beef Stew")
+        cooked_on = date(2026, 7, 27)
 
+        response = self.client.post(
+            reverse("mark_as_cooked"),
+            data={
+                "meal": meal.pk,
+                "cooked_on": cooked_on.isoformat(),
+            },
+            follow=True,
+        )
 
+        self.assertContains(
+            response,
+            "Beef Stew was marked as cooked on July 27, 2026.",
+        )
+        self.assertContains(response, "Cooked on July 27, 2026")
 
+    def test_invalid_submission_displays_errors_without_creating_history(self):
+        meal = Meal.objects.create(name="Beef Stew")
+        future_date = date.today() + timedelta(days=1)
 
+        response = self.client.post(
+            reverse("mark_as_cooked"),
+            data={
+                "meal": meal.pk,
+                "cooked_on": future_date.isoformat(),
+            },
+        )
 
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(
+            response,
+            "Cooking date cannot be in the future.",
+            status_code=400,
+        )
+        self.assertFalse(CookingHistoryEntry.objects.exists())
 
+    def test_mark_as_cooked_rejects_get_requests(self):
+        response = self.client.get(reverse("mark_as_cooked"))
 
+        self.assertEqual(response.status_code, 405)
 

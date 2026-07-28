@@ -7,6 +7,6 @@ urlpatterns = [
     path(
         "cooking-history/mark-as-cooked/",
         views.mark_as_cooked,
-        name="mark_as_cooked"
-    )
+        name="mark_as_cooked",
+    ),
 ]

@@ -7,7 +7,7 @@ from .models import CookingHistoryEntry, Meal
 
 class MarkAsCookedForm(forms.ModelForm):
     cooked_on = forms.DateField(
-        initial=date.today(),
+        initial=date.today,
         widget=forms.DateInput(attrs={"type": "date"}),
     )
 
