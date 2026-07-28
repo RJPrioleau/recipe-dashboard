@@ -36,6 +36,17 @@
                 <p>No active meals are available for suggestions yet.</p>
             {% endif %}
         </section>
+
+        <section>
+            <h2>Mark as Cooked</h2>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ mark_as_cooked_form.as_p }}
+                <button type="submit">Mark as Cooked</button>
+            </form>
+        </section>
+
     </main>
 </body>
 </html>

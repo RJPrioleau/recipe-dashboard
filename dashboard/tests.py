@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.core.exceptions import ValidationError
 
@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .models import CookingHistoryEntry, Meal
-
+from .forms import MarkAsCookedForm
 
 class HomeViewTests(TestCase):
     def test_home_page_displays_dashboard_summary(self):
@@ -24,6 +24,13 @@ class HomeViewTests(TestCase):
 
         response = self.client.get(reverse("home"))
 
+        mark_as_cooked_form = response.context["mark_as_cooked_form"]
+
+        self.assertEqual(
+            mark_as_cooked_form.initial["meal"],
+            beef_tacos,
+        )
+
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "dashboard/home.html")
         self.assertContains(response, "<h1>Recipe Dashboard</h1>", html=True)
@@ -32,6 +39,8 @@ class HomeViewTests(TestCase):
         self.assertContains(response, "July 21, 2026")
         self.assertContains(response, "Suggested Next Meal")
         self.assertContains(response, "Beef Tacos with Spanish Rice")
+        self.assertContains(response, "Mark as Cooked")
+        self.assertContains(response, 'type="date"')
         self.assertContains(response, "June 30, 2026")
         self.assertContains(
             response,
@@ -103,3 +112,100 @@ class CookingHistoryEntryModelTests(TestCase):
         )
         with self.assertRaises(ValidationError):
             duplicate_entry.full_clean()
+
+
+class MarkAsCookedFormTests(TestCase):
+    def test_form_lists_only_active_meals(self):
+        active_meal = Meal.objects.create(name="Beef Stew")
+        Meal.objects.create(name="Archived Tacos", is_active=False)
+
+        form = MarkAsCookedForm()
+
+        self.assertQuerySetEqual(
+            form.fields["meal"].queryset,
+            [active_meal],
+        )
+
+    def test_form_default_cooking_date_to_today(self):
+        form = MarkAsCookedForm()
+
+        self.assertEqual(
+            form["cooked_on"].value(),
+            date.today(),
+        )
+
+    def test_form_rejects_a_future_cooking_date(self):
+        meal = Meal.objects.create(name="Beef Stew")
+        future_date = date.today() + timedelta(days=1)
+
+        form = MarkAsCookedForm(
+            data={
+                "meal": meal.pk,
+                "cooked_on": future_date.isoformat(),
+            }
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn(
+            "Cooking date cannot be in the future.",
+            form.errors["cooked_on"],
+        )
+
+    def test_form_rejects_a_duplicate_meal_and_cooking_date(self):
+        meal = Meal.objects.create(name="Beef Stew")
+        cooked_on = date(2026, 7, 27)
+
+        CookingHistoryEntry.objects.create(
+            meal=meal,
+            cooked_on=cooked_on,
+        )
+
+        form = MarkAsCookedForm(
+            data={
+                "meal": meal.pk,
+                "cooked_on": cooked_on.isoformat(),
+            }
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("__all__", form.errors)
+
+    def test_form_accepts_a_past_cooking_date(self):
+        meal = Meal.objects.create(name="Beef Stew")
+        past_date = date.today() - timedelta(days=1)
+
+        form = MarkAsCookedForm(
+            data={
+                "meal": meal.pk,
+                "cooked_on": past_date.isoformat(),
+            }
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+
+class MarkAsCookedViewTests(TestCase):
+    def test_valid_submission_creates_history_and_redirects_home(self):
+        meal = Meal.objects.create(name="Beef Stew")
+        cooked_on = date(2026, 7, 27)
+
+        response = self.client.post(
+            reverse("mark_as_cooked"),
+            data={
+                "meal": meal.pk,
+                "cooked_on": cooked_on.isoformat(),
+            },
+        )
+
+        self.assertRedirects(response, reverse("home"))
+
+        history_entry = CookingHistoryEntry.objects.get()
+        self.assertEqual(history_entry.meal, meal)
+        self.assertEqual(history_entry.cooked_on, cooked_on)
+
+
+
+
+
+
+
+
+

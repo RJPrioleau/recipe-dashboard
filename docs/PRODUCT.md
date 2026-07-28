@@ -78,6 +78,26 @@ Opening or viewing a meal or recipe does not count as cooking it.
 
 The operator explicitly records that a meal was cooked through an action such as `Mark as Cooked`.
 
+The operator may mark any active meal as cooked, even when the meal was prepared
+without first opening or following the dashboard suggestion. This allows
+off-dashboard cooking to restart that meal's recency cycle accurately.
+
+The cooking date defaults to today and remains editable so the operator can
+record a meal cooked on an earlier date. Future cooking dates are rejected
+because `Mark as Cooked` records an event that has already happened.
+
+The dashboard's `Mark as Cooked` form lists active meals only. It preselects the
+currently suggested meal while allowing the operator to choose any other active
+meal.
+
+After a valid submission, the application creates the cooking-history entry,
+redirects to the dashboard, displays a confirmation naming the meal and cooking
+date, and shows the recalculated recent meal and suggestion.
+
+The application rejects an exact duplicate cooking-history entry for the same
+meal and cooking date. Supporting multiple intentional cooking events for one
+meal on one date may be reconsidered if a real use case arises.
+
 Each cooking-history entry records at least:
 
 - The meal that was cooked.
@@ -151,6 +171,11 @@ Some ingredients require special scaling behavior, including whole-unit ingredie
 
 The first usable version supports manual recipe creation and import from PDF and Word documents.
 
+The operator's existing collection is primarily made up of PDF and Word
+documents containing individual recipes. Some source documents may contain
+multiple prepared items and require a later review decision about splitting
+them into separate recipes.
+
 An imported document is a source used to create a draft structured recipe. The operator reviews and corrects extracted names, yields, ingredients, instructions, notes, equipment, times, and source information before approving the recipe as ready to cook.
 
 Perfect automatic extraction is not required. The original document remains attached or referenced for comparison.
@@ -195,6 +220,20 @@ Add basic pantry tracking after the first usable recipe-discovery version.
 ### Food-Waste Guidance
 
 After basic pantry tracking, help the operator identify ingredients that should be used soon.
+
+## Parking-Lot Ideas
+
+### Weekly Meal Planning
+
+A future weekly planning view could suggest meals for the upcoming week so the
+operator can plan a grocery trip. The operator could override any suggested day
+by choosing a specific saved meal for that date, such as assigning a meal to
+Wednesday.
+
+This idea is not approved for the first usable version or committed to a
+specific later phase. Detailed requirements, including how suggestions,
+shopping lists, changes of plan, and completed cooking events interact, remain
+open.
 
 ## Not Required in the First Usable Version
 

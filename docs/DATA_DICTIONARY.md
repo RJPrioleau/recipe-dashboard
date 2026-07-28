@@ -616,15 +616,31 @@ Mark as Cooked is the explicit operator action that completes a cooking session 
 
 Viewing a meal or one of its recipes does not imply that the meal was cooked.
 
+The operator may also mark any active meal as cooked after preparing it without
+using the dashboard or a cooking session. Recording that event updates the
+meal's position in the recency-based suggestion rotation.
+
 The action should allow the operator to confirm at least:
 
 - The meal
 - The cooking date
 
+The dashboard form lists active meals only, preselects the currently suggested
+meal, and allows the operator to select a different active meal.
+
+The cooking date defaults to today but remains editable so past cooking events
+can be recorded accurately. A future cooking date is invalid because this
+action records a completed event rather than a plan.
+
+After a valid submission, the application creates one cooking-history entry,
+redirects to the dashboard, confirms the recorded meal and date, and
+recalculates the dashboard from the updated history.
+
+An exact duplicate for the same meal and cooking date is invalid. Multiple
+intentional cooking events for the same meal on one date are not required.
+
 Questions still requiring product decisions:
 
-- Whether the date defaults to today
-- Whether the operator can enter past meals
 - Whether rating and notes are collected immediately
 - Whether accidental entries can be corrected or removed
 
@@ -648,6 +664,11 @@ The first usable version requires distinction between personal and external reci
 ## Imported Recipe Source
 
 An imported recipe source is a PDF, Word document, or other source document used to create a structured recipe draft.
+
+The operator's current source collection consists mostly of individual recipes
+stored as PDF or Word documents. A source that contains multiple prepared items
+may need to produce separate recipes during the future import-and-review
+workflow; the exact splitting behavior remains open.
 
 The import process attempts to extract:
 
