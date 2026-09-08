@@ -6,6 +6,20 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added the user-written SQLite backup script with timestamped, Git-ignored
+  local backups. Initial backup integrity/content verified; database restore
+  exercise deferred while the operator continues recipe entry.
+
+- Added Make This Revision Current to restore earlier preparation content as a
+  new revision while preserving the entire variant history.
+
+- Added the local recipe library with manual entry, collection creation/renaming,
+  collection filtering, default/named variants, optional yield, and multiline
+  preparation content. Edits preserve viewable revisions; stale edits are rejected.
+- Added recipe-library regression tests and the initial recipes migration.
+- Recorded the approved free PythonAnywhere/SQLite hosting direction; shared
+  deployment and backup/restore remain unfinished.
+
 - Initialized the local Git repository with `main` as the default branch.
 - Created and connected the public GitHub repository.
 - Added reusable AI collaboration instructions and workflow documentation.

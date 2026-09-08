@@ -1,0 +1,22 @@
+{% extends 'recipes/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if form.ingredients %}<p>Yield / servings and notes are optional.</p>{% else %}<p>Choose a name that helps you find your recipes.</p>{% endif %}
+{% if needs_collection %}
+<section><p>Create a collection before entering your first recipe.</p>
+<a class="button" href="{% url 'recipes:collection_create' %}">Create Collection</a></section>
+{% elif needs_recipe %}
+<section><p>Add a recipe before creating a variant.</p>
+<a class="button" href="{% url 'recipes:create' %}">New Recipe</a></section>
+{% else %}
+<section>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save</button>
+        <a class="cancel" href="{{ cancel_url }}">Cancel</a>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

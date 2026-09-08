@@ -30,7 +30,26 @@ Status: Complete
 
 ## Phase 2 - First Usable Workflow
 
-Status: Planned
+Status: In progress
+
+The dashboard and Mark as Cooked slices are complete. The next approved
+milestone is the first useful recipe library defined in `docs/PRODUCT.md`:
+
+- [x] Manual recipe entry and collection creation/renaming (local).
+- [x] Browse by collection and read complete recipes (local).
+- [x] Default and named variants with viewable revision history (local).
+- [ ] Shared online access from desktop and Surface with preserved recipe data.
+
+PythonAnywhere's free plan with SQLite is approved for initial shared hosting.
+Deployment, access protection, and backup/restore verification remain unfinished.
+The approved `recipes` app and multiline preparation entry are implemented
+locally. On 2026-09-07, the operator verified browser entry by copying and
+pasting Wing Ranch, adding Half Batch as a variant, checking that each showed
+its own ingredients, and editing notes to confirm earlier revisions remained
+viewable. Shared deployment, access protection, and backup/restore remain next.
+A names-only catalog is no longer the proposed next slice. Document
+import and the broader meal workflow follow; archive-and-restore is planned
+later, and offline synchronization remains a possible future need.
 
 Deliver the approved end-to-end Version 1 workflow documented in `docs/PRODUCT.md`, from an explainable complete-meal suggestion through ingredient review, cooking-session completion, and cooking history.
 

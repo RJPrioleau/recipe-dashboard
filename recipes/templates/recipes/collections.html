@@ -1,0 +1,14 @@
+{% extends 'recipes/base.html' %}
+{% block content %}
+<h1>Collections</h1>
+<p>Organize recipes using your own collection names.</p>
+<p><a class="button" href="{% url 'recipes:collection_create' %}">New Collection</a></p>
+<section>
+<ul class="recipe-list">
+{% for collection in collections %}
+<li><a href="{% url 'recipes:list' %}?collection={{ collection.pk }}">{{ collection.name }}</a>
+    — <a href="{% url 'recipes:collection_edit' collection.pk %}">Rename<span class="sr-only"> {{ collection.name }}</span></a></li>
+{% empty %}<li>No collections yet. Try Sauces, Drinks, or Entrées.</li>{% endfor %}
+</ul>
+</section>
+{% endblock %}

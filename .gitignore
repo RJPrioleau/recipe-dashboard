@@ -10,6 +10,7 @@ __pycache__/
 
 # Local application data
 db.sqlite3
+backups/
 
 # Local Environment variables and secrets
 .env

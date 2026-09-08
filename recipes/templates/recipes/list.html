@@ -1,0 +1,28 @@
+{% extends 'recipes/base.html' %}
+{% block content %}
+<h1>Recipe Library</h1>
+<p>Your recipes, organized for cooking.</p>
+<p><a class="button" href="{% url 'recipes:add' %}">Add Recipe or Variant</a></p>
+<section>
+    <form method="get">
+        <p><label for="collection-filter">Collection</label>
+        <select id="collection-filter" name="collection">
+            <option value="">All collections</option>
+            {% for collection in collections %}
+            <option value="{{ collection.pk }}"{% if selected_collection.pk == collection.pk %} selected{% endif %}>{{ collection.name }}</option>
+            {% endfor %}
+        </select></p>
+        <button type="submit">Filter</button>
+    </form>
+</section>
+<section>
+    <h2>{% if selected_collection %}{{ selected_collection.name }}{% else %}All Recipes{% endif %}</h2>
+    <ul class="recipe-list">
+        {% for recipe in recipes %}
+        <li><a href="{% url 'recipes:detail' recipe.pk %}">{{ recipe.name }}</a> <span>— {{ recipe.collection.name }}</span></li>
+        {% empty %}
+        <li>No recipes here yet. Add a recipe to get started.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

@@ -105,6 +105,96 @@ Each cooking-history entry records at least:
 
 The information used to generate and explain meal suggestions will be defined during later product and technical planning.
 
+## First Useful Recipe Library — Approved 2026-09-07
+
+This is the next delivery milestone, before the broader meal workflow below.
+It replaces the proposed names-only catalog with recipes the operator can cook
+from. The broader approved product scope remains in place.
+
+- Manually enter a recipe name, primary collection, ingredients, and
+  instructions. Yield or servings and notes are optional.
+- Create and rename collections. Every recipe belongs to exactly one primary
+  collection; Drinks, Sauces, and Entrées are examples, not a fixed list.
+- Browse by collection and open complete recipe details.
+- Keep one default preparation and optional named variants, each with its own
+  preparation content.
+- Choose New Recipe or Variant of an Existing Recipe when entering content.
+  For a variant, select the parent recipe and enter a variant name. Add Variant
+  from a recipe's page preselects that parent. Variants inherit the collection
+  from their recipe.
+- The operator may save a reduced batch as a variant, such as Half Batch under
+  Homemade Ranch. No exact scaling calculation or proportion comparison is
+  required to classify it as a variant.
+- Edit preparations while preserving earlier revisions for viewing. Improving
+  ranch by adding dill is an update; keeping a thinner buttermilk salad ranch
+  alongside a thicker wing dip is a separate variant. The operator's intent
+  determines the distinction.
+- Access the same saved recipes from both the desktop and Surface. Internet
+  access is acceptable initially; separate machine-local recipe databases do
+  not fulfill this outcome.
+- Hosting must fit a free-only budget and keep the app accessible when the
+  desktop is powered off. Hosting on the operator's desktop does not fulfill
+  this requirement. PythonAnywhere's free plan with SQLite is approved as the
+  initial hosting direction; deployment has not yet been performed.
+- Preserve recipes, variants, and earlier revisions. Deletion is not part of
+  this milestone. Archive-and-restore is planned for later; its detailed
+  behavior remains open.
+
+Manual entry, including copying from existing PDF/Word files, is sufficient.
+Document import remains part of the broader workflow, not this milestone.
+Offline access and synchronization are possible future needs, not a committed
+implementation. Meal composition, scaling, shopping lists, and cooking sessions
+are not prerequisites for this recipe-library milestone.
+
+### Approved Initial Hosting Direction
+
+Use PythonAnywhere's free plan with SQLite for the shared online app. Both
+computers will access that app through a browser. Development remains local;
+the hosted database will hold the shared recipe collection. A future hosting
+or database upgrade may be considered if needed, but no paid upgrade is approved.
+
+The operator accepted this starting direction after discussion of monthly free
+web-app renewal, the shared 512 MiB disk allowance, SQLite performance limits,
+and the need for independent downloadable backups and verified restoration.
+Current provider references: [free account limits](https://help.pythonanywhere.com/pages/FreeAccountsFeatures),
+[renewal policy](https://blog.pythonanywhere.com/129/), and
+[database guidance](https://help.pythonanywhere.com/pages/KindsOfDatabases).
+
+Access protection and backup and recovery implementation remain open. Provider
+selection does not establish a deployed service. Verify hosting compatibility
+and recovery before transferring the real recipe collection.
+
+### Initial Recipe Library Implementation
+
+The approved `recipes` Django app owns Collection, Recipe, Variant, and Revision.
+Project routing exposes it at `/recipes/`; the dashboard links to the library.
+Ingredients, instructions, and notes are multiline plain text, and yield is
+optional free text. Structured ingredient quantities and scaling come later.
+
+Creating a recipe saves its default variant and first revision together in one
+database transaction. Named variants have separate revision histories. Editing
+preparation content inserts a new revision; previous revisions remain viewable
+without modifying those snapshots. Make This Revision Current on an earlier
+revision copies its yield, ingredients, instructions, and notes into a new
+current revision of the same variant. All prior revisions remain preserved.
+Restoration uses a dedicated POST action; viewing history never restores it.
+The current revision does not offer restoration.
+Unchanged edit submissions do not add a revision. An edit
+based on an outdated revision is rejected with the submitted text retained so
+the operator can reconcile it with the current preparation.
+
+The library supports collection creation/renaming and browsing by collection.
+Variant names must be unique within their recipe. Saved parent records are
+protected from deletion by dependent records, and the library exposes no
+deletion action. Revision preservation applies to preparation content;
+collection renames do not create preparation revisions. Recipe/variant renaming,
+changing the default, history comparison, and archival controls are
+not implemented in this slice.
+
+This slice runs against the local development database. Shared hosting, login
+protection, and a tested downloadable backup/restore workflow remain prerequisites
+for transferring the working collection to the online app.
+
 ## First Usable Outcome
 
 The first usable version provides one complete workflow:

@@ -1,0 +1,15 @@
+{% extends 'recipes/base.html' %}
+{% block content %}
+<h1>What are you adding?</h1>
+<p>Start a recipe or add another preparation to one you already have.</p>
+<section>
+    <h2>New Recipe</h2>
+    <p>Give it a name, choose a collection, and enter its default preparation.</p>
+    <p><a class="button" href="{% url 'recipes:create' %}">New Recipe</a></p>
+</section>
+<section>
+    <h2>Variant of an Existing Recipe</h2>
+    <p>For example, add Half Batch under Homemade Ranch with its own quantities.</p>
+    <p><a class="button" href="{% url 'recipes:variant_create' %}">Variant of an Existing Recipe</a></p>
+</section>
+{% endblock %}

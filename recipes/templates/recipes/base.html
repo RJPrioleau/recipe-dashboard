@@ -1,0 +1,22 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Recipe Library{% endblock %} | Recipe Dashboard</title>
+    <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'recipes/styles.css' %}">
+</head>
+<body>
+<main>
+    <nav aria-label="Main navigation">
+        <a href="{% url 'home' %}">Dashboard</a>
+        <a href="{% url 'recipes:list' %}">Recipe Library</a>
+        <a href="{% url 'recipes:collections' %}">Collections</a>
+    </nav>
+    {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

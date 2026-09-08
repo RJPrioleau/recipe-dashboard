@@ -1,0 +1,13 @@
+{% extends 'recipes/base.html' %}
+{% block content %}
+<h1>Revision History</h1>
+<p>{{ variant.recipe.name }} — {{ variant.name }}</p>
+<p><a href="{% url 'recipes:variant' variant.pk %}">Current preparation</a></p>
+<section>
+    <ul class="recipe-list">
+    {% for revision in revisions %}
+    <li><a href="{% url 'recipes:revision' revision.pk %}">Saved {{ revision.created_at|date:"M j, Y, P" }} — revision {{ revision.pk }}</a>{% if forloop.first %} (Current){% endif %}</li>
+    {% endfor %}
+    </ul>
+</section>
+{% endblock %}

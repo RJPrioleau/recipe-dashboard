@@ -6,6 +6,12 @@ This document defines the core product information used by Recipe Dashboard.
 
 The definitions describe product concepts rather than database tables, framework models, or implementation details.
 
+The first recipe-library milestone uses the narrower entry fields approved in
+`PRODUCT.md`: name, collection, ingredients, instructions, optional yield or
+servings, and optional notes, with default/named variants and preserved revisions.
+The additional concepts below describe the broader product and do not all
+need implementation in that milestone.
+
 ---
 
 ## Core Relationships
@@ -193,6 +199,10 @@ A recipe variant is an intentionally different style or use of a recipe.
 
 A variant does not replace another variant. Each variant remains valid for a different cooking situation or desired result.
 
+The operator explicitly chooses whether an entry belongs to an existing recipe.
+A reduced batch can be saved as a named variant without proving its quantities
+are proportional to another preparation. Variants inherit their recipe's collection.
+
 Examples include:
 
 - Weeknight garlic mashed potatoes
@@ -221,7 +231,9 @@ Questions still requiring product decisions:
 
 A recipe revision is a preserved snapshot of a specific recipe variant at a point in time.
 
-A revision improves or corrects an existing variant without creating a different cooking experience. Meaningful saved changes create a revision; minor display corrections may not require one.
+A revision improves or corrects an existing variant without creating a different cooking experience.
+In the initial library, every saved change to yield, ingredients, instructions,
+or notes creates a revision; an unchanged submission does not.
 
 A recipe revision includes at least:
 
@@ -234,9 +246,11 @@ Prior revisions remain viewable after edits.
 
 A revision improves an existing recipe variant. A variant creates a deliberately different experience.
 
+Restoration is approved: copy an earlier preparation into a new current
+revision of the same variant, retaining all existing revisions.
+
 Questions still requiring product decisions:
 
-- Whether the operator can restore an older revision
 - Whether a revision note is required or optional
 - Whether revisions can be compared
 
@@ -380,8 +394,10 @@ Every recipe belongs to exactly one primary recipe collection. Tags provide seco
 
 Questions still requiring product decisions:
 
-- Which collections are approved for the first usable version
-- Whether collections are fixed or operator-created
+- Whether any initial collections should be supplied automatically
+
+For the first recipe library, collections are operator-created and renameable.
+The examples above do not prescribe a fixed list.
 
 ---
 
@@ -735,7 +751,9 @@ Equipment may support recipe filtering and later meal suggestions. Equipment-awa
 
 An archived recipe is unavailable during normal recipe discovery but remains preserved.
 
-Archiving behavior has not yet been approved.
+Archive-and-restore is planned after the initial recipe-library milestone;
+detailed behavior remains open. The initial library preserves recipes,
+variants, and revisions without offering deletion.
 
 Meals and recipe variants may also need archival behavior. Archived items referenced by cooking history must remain identifiable so earlier records remain meaningful.
 
