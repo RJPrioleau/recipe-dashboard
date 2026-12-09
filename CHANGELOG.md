@@ -11,6 +11,9 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added Ingredient Review on saved meals with separate, tab-local checkboxes
+  for each recipe's saved ingredient lines.
+
 - Added a half-batch preview that scales clear ingredient measurements
   without saving a revision.
 

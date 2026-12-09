@@ -469,6 +469,10 @@ The first usable version rates meals only. Rating individual recipes or variants
 
 ## Ingredient Review
 
+The initial local checklist groups current saved ingredient lines by meal
+preparation. A checkbox marks a line as available for the current browser tab.
+Each occurrence has its own checkbox, including duplicates.
+
 Ingredient review is the process of checking what is needed before cooking a selected meal.
 
 The application combines ingredient requirements from every selected and scaled recipe variant in the meal. The operator marks each ingredient as:

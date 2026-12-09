@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
-from recipes.models import Collection, Recipe, Variant
+from recipes.models import Collection, Recipe, Revision, Variant
 
 from .forms import MarkAsCookedForm
 from .models import CookingHistoryEntry, Meal
@@ -62,6 +62,40 @@ class SavedMealTests(TestCase):
                 response = self.client.post(self.create_url, self.data | changes)
                 self.assertEqual(response.status_code, 400)
                 self.assertFalse(Meal.objects.exists())
+
+    def test_ingredient_review_uses_current_revisions_and_keeps_duplicates_separate(self):
+        Revision.objects.create(
+            variant=self.entree, ingredients="Old ingredient", instructions="Cook",
+        )
+        entree_revision = Revision.objects.create(
+            variant=self.entree, ingredients="2 cups broth\n\n½ tsp salt", instructions="Roast",
+        )
+        side_revision = Revision.objects.create(
+            variant=self.side, ingredients="2 cups broth\n1 cup rice", instructions="Simmer",
+        )
+        self.client.post(self.create_url, self.data)
+        meal = Meal.objects.get()
+        response = self.client.get(reverse("meal_detail", args=[meal.pk]))
+
+        self.assertContains(response, "Ingredient Review")
+        self.assertContains(response, "dashboard/ingredient_review.js")
+        self.assertContains(response, "2 cups broth", count=2)
+        self.assertContains(response, "½ tsp salt")
+        self.assertNotContains(response, "Old ingredient")
+        self.assertEqual(
+            response.context["ingredient_groups"],
+            [
+                {"variant": self.entree, "items": [
+                    {"key": f"{entree_revision.pk}-1", "text": "2 cups broth"},
+                    {"key": f"{entree_revision.pk}-3", "text": "½ tsp salt"},
+                ]},
+                {"variant": self.side, "items": [
+                    {"key": f"{side_revision.pk}-1", "text": "2 cups broth"},
+                    {"key": f"{side_revision.pk}-2", "text": "1 cup rice"},
+                ]},
+            ],
+        )
+        self.assertFalse(CookingHistoryEntry.objects.exists())
 
     def test_suggestion_prefers_meal_with_recipes_over_never_cooked_name_only_meal(self):
         legacy = Meal.objects.create(name="Alphabetically first")

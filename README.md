@@ -103,6 +103,11 @@ rename it, change its entrée, or add and remove recipes. Older meals without
 recipes are also listed under **Saved Meals** and can be filled in there.
 Editing a meal keeps its existing cooking history attached.
 
+On a saved meal, **Ingredient Review** shows the current saved ingredient
+lines grouped by preparation. Check the ingredients you already have. Checks
+are kept in the current browser tab, including after reloading the page.
+Amounts stay as saved and duplicate lines stay separate.
+
 ### Half-batch preview
 
 Open a recipe preparation and select **Preview Half Batch**. The preview

@@ -2,10 +2,12 @@ from datetime import date
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Exists, F, Max, OuterRef
+from django.db.models import Exists, F, Max, OuterRef, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import date_format
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from recipes.models import Revision
 
 from .forms import MarkAsCookedForm, SavedMealForm
 from .models import CookingHistoryEntry, Meal, MealComponent
@@ -104,9 +106,26 @@ def meal_save(request, pk=None):
 @require_GET
 def meal_detail(request, pk):
     meal = get_object_or_404(Meal, pk=pk)
+    components = meal.components.select_related("variant__recipe").prefetch_related(
+        Prefetch("variant__revisions", queryset=Revision.objects.all()[:1], to_attr="current_revisions"),
+    )
+    ingredient_groups = []
+    for component in components:
+        revisions = component.variant.current_revisions
+        revision = revisions[0] if revisions else None
+        lines = revision.ingredients.splitlines() if revision else []
+        ingredient_groups.append({
+            "variant": component.variant,
+            "items": [
+                {"key": f"{revision.pk}-{line_number}", "text": line.strip()}
+                for line_number, line in enumerate(lines, start=1) if line.strip()
+            ],
+        })
+
     return render(request, "dashboard/meal_detail.html", {
         "meal": meal,
-        "components": meal.components.select_related("variant__recipe"),
+        "components": components,
+        "ingredient_groups": ingredient_groups,
     })
 
 

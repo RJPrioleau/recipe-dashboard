@@ -1,4 +1,5 @@
 {% extends "dashboard/meal_base.html" %}
+{% load static %}
 
 {% block title %}{{ meal.name }}{% endblock %}
 
@@ -18,4 +19,25 @@
             {% endfor %}
         </ul>
     </section>
+    {% if ingredient_groups %}
+        <section data-ingredient-review="{{ meal.pk }}">
+            <h2>Ingredient Review</h2>
+            <p>Check what you already have. Your checks stay in this browser tab.</p>
+            {% for group in ingredient_groups %}
+                <h3>{{ group.variant }}</h3>
+                {% if group.items %}
+                    <ul class="ingredient-checklist">
+                        {% for item in group.items %}
+                            <li>
+                                <label><input type="checkbox" data-ingredient-key="{{ item.key }}"> {{ item.text }}</label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No ingredients have been saved for this preparation.</p>
+                {% endif %}
+            {% endfor %}
+        </section>
+        <script src="{% static 'dashboard/ingredient_review.js' %}" defer></script>
+    {% endif %}
 {% endblock %}
