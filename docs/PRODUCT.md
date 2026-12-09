@@ -255,6 +255,11 @@ Calculated quantities are converted into practical standard kitchen measurements
 
 Some ingredients require special scaling behavior, including whole-unit ingredients, ingredients used to taste or as needed, and non-scalable ingredients. The exact normalization and exception rules remain open product decisions.
 
+The initial **Half-batch preview** works on one saved preparation. It halves
+clear leading measurements in recognized kitchen units and leaves ambiguous
+or unmeasured lines as written. It shows the original yield and instructions
+alongside the ingredient preview. Opening it creates no saved changes.
+
 ## Approved Ingredient Review and Shopping Behavior
 
 - Ingredient review combines the requirements from every selected recipe variant in the meal.

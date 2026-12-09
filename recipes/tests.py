@@ -2,10 +2,28 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.db.models.deletion import ProtectedError
-from django.test import Client, TestCase
+from django.test import Client, SimpleTestCase, TestCase
 from django.urls import reverse
 
 from .models import Collection, Recipe, Revision, Variant
+from .scaling import half_batch_ingredients
+
+
+class HalfBatchIngredientTests(SimpleTestCase):
+    def test_halves_clear_measurements_and_preserves_other_lines(self):
+        original = (
+            "2 cups milk\r\n½ tsp pepper\r\n1 1/2 tbsp oil\r\n"
+            "• 2½ cups stock\r\n.5 tsp paprika\r\n200g flour\r\n\r\n"
+            "salt to taste\r\n2 eggs\r\n1-2 cups water\r\n"
+            "2 cups plus 1 tbsp flour\r\n1 tsp salt to taste\r\n1/0 cup sugar"
+        )
+        expected = (
+            "1 cup milk\r\n1/4 tsp pepper\r\n3/4 tbsp oil\r\n"
+            "• 1 1/4 cups stock\r\n1/4 tsp paprika\r\n100g flour\r\n\r\n"
+            "salt to taste\r\n2 eggs\r\n1-2 cups water\r\n"
+            "2 cups plus 1 tbsp flour\r\n1 tsp salt to taste\r\n1/0 cup sugar"
+        )
+        self.assertEqual(half_batch_ingredients(original), expected)
 
 
 class RecipeLibraryTests(TestCase):
@@ -30,6 +48,25 @@ class RecipeLibraryTests(TestCase):
     def create_recipe(self):
         self.client.post(reverse("recipes:create"), self.data)
         return Recipe.objects.get()
+
+    def test_half_batch_preview_scales_current_variant_without_saving(self):
+        recipe = self.create_recipe()
+        variant = recipe.variants.get()
+        Revision.objects.create(
+            variant=variant, ingredients="2 cups milk\n½ tsp pepper\nsalt to taste",
+            instructions="Stir and serve.", yield_text="4 servings",
+        )
+        before = list(Revision.objects.values())
+        preview = reverse("recipes:half_batch", args=[variant.pk])
+        self.assertContains(self.client.get(reverse("recipes:detail", args=[recipe.pk])), preview)
+        response = self.client.get(preview)
+        self.assertContains(response, "Half-batch preview")
+        self.assertContains(response, "1 cup milk\n1/4 tsp pepper\nsalt to taste")
+        self.assertContains(response, "Stir and serve.")
+        self.assertContains(response, "Original yield / servings:")
+        self.assertNotContains(response, "2 cups milk")
+        self.assertEqual(self.client.post(preview).status_code, 405)
+        self.assertEqual(list(Revision.objects.values()), before)
 
     def test_new_recipe_saves_all_ingredients_and_default_preparation_with_optional_yield(self):
         response = self.client.post(reverse("recipes:create"), self.data, follow=True)

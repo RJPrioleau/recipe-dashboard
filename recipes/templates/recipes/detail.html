@@ -3,7 +3,9 @@
 {% block content %}
 <h1>{{ recipe.name }}</h1>
 <p>{{ recipe.collection.name }}</p>
-{% if historical %}
+{% if half_batch %}
+<p><a href="{% url 'recipes:variant' variant.pk %}">Back to saved preparation</a></p>
+{% elif historical %}
 <p class="message">Viewing a saved revision from {{ revision.created_at|date:"M j, Y, P" }}.</p>
 <p><a href="{% url 'recipes:variant' variant.pk %}">Back to current preparation</a></p>
 {% else %}
@@ -19,14 +21,17 @@
 {% endif %}
 {% if revision %}
 <section>
-    <h2>{{ variant.name }}</h2>
-    <p><strong>Yield / servings:</strong> {{ revision.yield_text|default:"Not specified" }}</p>
-    {% if not historical %}
+    <h2>{{ variant.name }}{% if half_batch %} — Half-batch preview{% endif %}</h2>
+    <p><strong>{% if half_batch %}Original yield / servings{% else %}Yield / servings{% endif %}:</strong> {{ revision.yield_text|default:"Not specified" }}</p>
+    {% if half_batch %}
+    <p>Clear ingredient amounts are halved. Other lines and the original instructions stay as written.</p>
+    {% elif not historical %}
     <p class="actions"><a href="{% url 'recipes:edit' variant.pk %}">Edit Preparation</a>
-    <a href="{% url 'recipes:history' variant.pk %}">Revision History</a></p>
+    <a href="{% url 'recipes:history' variant.pk %}">Revision History</a>
+    <a href="{% url 'recipes:half_batch' variant.pk %}">Preview Half Batch</a></p>
     {% endif %}
 </section>
-<section><h2>Ingredients</h2><div class="preparation-text">{{ revision.ingredients }}</div></section>
+<section><h2>Ingredients</h2><div class="preparation-text">{% if half_batch %}{{ preview_ingredients }}{% else %}{{ revision.ingredients }}{% endif %}</div></section>
 <section><h2>Instructions</h2><div class="preparation-text">{{ revision.instructions }}</div></section>
 {% if revision.notes %}<section><h2>Notes</h2><div class="preparation-text">{{ revision.notes }}</div></section>{% endif %}
 {% if historical and can_restore %}

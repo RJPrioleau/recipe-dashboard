@@ -103,6 +103,14 @@ rename it, change its entrée, or add and remove recipes. Older meals without
 recipes are also listed under **Saved Meals** and can be filled in there.
 Editing a meal keeps its existing cooking history attached.
 
+### Half-batch preview
+
+Open a recipe preparation and select **Preview Half Batch**. The preview
+halves a single leading measurement in a recognized kitchen unit, including
+fractions such as `½ tsp`. Counts, ranges, compound amounts, and lines such
+as `salt to taste` stay as written. The preview shows the original yield and
+instructions and does not save changes or create a recipe revision.
+
 ## PythonAnywhere production settings
 
 The default development commands continue to use `config.settings`. For the

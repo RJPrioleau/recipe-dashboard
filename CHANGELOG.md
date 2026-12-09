@@ -11,6 +11,9 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added a half-batch preview that scales clear ingredient measurements
+  without saving a revision.
+
 - Added Suggest Another Meal to browse eligible meals in rank order without
   recording cooking history.
 

@@ -6,6 +6,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from .forms import CollectionForm, EditPreparationForm, NewRecipeForm, NewVariantForm
 from .models import Collection, Recipe, Revision, Variant
+from .scaling import half_batch_ingredients
 
 
 def render_form(request, form, title, cancel_url, **context):
@@ -94,11 +95,14 @@ def recipe_detail(request, pk):
 
 
 @require_GET
-def variant_detail(request, pk):
+def variant_detail(request, pk, half_batch=False):
     variant = get_object_or_404(Variant.objects.select_related("recipe__collection"), pk=pk)
+    revision = variant.revisions.first()
     return render(request, "recipes/detail.html", {
         "recipe": variant.recipe, "variants": variant.recipe.variants.all(),
-        "variant": variant, "revision": variant.revisions.first(),
+        "variant": variant, "revision": revision,
+        "half_batch": half_batch,
+        "preview_ingredients": half_batch_ingredients(revision.ingredients) if half_batch and revision else None,
     })
 
 
