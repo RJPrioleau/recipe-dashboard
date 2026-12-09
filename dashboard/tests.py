@@ -63,6 +63,41 @@ class SavedMealTests(TestCase):
                 self.assertEqual(response.status_code, 400)
                 self.assertFalse(Meal.objects.exists())
 
+    def test_suggestion_prefers_meal_with_recipes_over_never_cooked_name_only_meal(self):
+        legacy = Meal.objects.create(name="Alphabetically first")
+        self.client.post(self.create_url, self.data)
+        composed = Meal.objects.get(name=self.data["name"])
+        CookingHistoryEntry.objects.create(meal=composed, cooked_on=date.today())
+
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.context["dashboard"]["suggested_meal"]["pk"], composed.pk)
+        self.assertContains(response, "with recipes attached was cooked least recently")
+        form = response.context["mark_as_cooked_form"]
+        self.assertEqual(form["meal"].value(), composed.pk)
+        self.assertIn(legacy, form.fields["meal"].queryset)
+
+        composed.is_active = False
+        composed.save(update_fields=["is_active"])
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.context["dashboard"]["suggested_meal"]["pk"], legacy.pk)
+
+    def test_suggestion_uses_recency_and_alphabetical_ties_among_meals_with_recipes(self):
+        names = ["Chicken dinner", "Rice dinner", "Salad dinner"]
+        for name in names:
+            self.client.post(self.create_url, self.data | {"name": name})
+        chicken, rice, salad = Meal.objects.filter(name__in=names)
+        today = date.today()
+        yesterday = today - timedelta(days=1)
+        CookingHistoryEntry.objects.create(meal=chicken, cooked_on=yesterday)
+
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.context["dashboard"]["suggested_meal"]["pk"], rice.pk)
+
+        CookingHistoryEntry.objects.create(meal=rice, cooked_on=yesterday)
+        CookingHistoryEntry.objects.create(meal=salad, cooked_on=today)
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.context["dashboard"]["suggested_meal"]["pk"], chicken.pk)
+
     def test_legacy_meal_opens_without_components_and_keeps_history(self):
         meal = Meal.objects.create(name="Legacy dinner")
         CookingHistoryEntry.objects.create(meal=meal, cooked_on=date.today())

@@ -4,6 +4,11 @@ This file records meaningful changes to Recipe Dashboard.
 
 ## Unreleased
 
+### Changed
+
+- Dashboard suggestions prefer meals with recipes and use the existing
+  recency rule within the preferred group.
+
 ### Added
 
 - Added Edit Meal for updating names and recipes, including filling in older

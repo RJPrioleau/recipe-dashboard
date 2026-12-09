@@ -40,6 +40,7 @@ milestone is the first useful recipe library defined in `docs/PRODUCT.md`:
 - [x] Default and named variants with viewable revision history (local).
 - [x] Create a saved meal from existing recipes and open it from the dashboard (local).
 - [x] Edit new and older meals while preserving cooking history (local).
+- [x] Prefer meals with attached recipes in dashboard suggestions (local).
 - [ ] Shared online access from desktop and Surface with preserved recipe data.
 
 PythonAnywhere's free plan with SQLite is approved for initial shared hosting.

@@ -585,9 +585,10 @@ A meal suggestion includes at least:
 
 The first usable version suggests complete saved or imported meals. It does not invent new combinations of recipes.
 
-The current dashboard selects among active meals by preferring meals that have
-never been cooked and then meals cooked least recently. Alphabetical order
-breaks ties. This initial rule may later incorporate pantry availability,
+The current dashboard prefers active meals with attached recipes, falling
+back to active name-only meals when needed. Within the selected group, it
+prefers never-cooked meals and then meals cooked least recently. Alphabetical
+order breaks ties. This rule may later incorporate pantry availability,
 recent grocery purchases, and food-waste priorities.
 
 Questions still requiring product decisions:

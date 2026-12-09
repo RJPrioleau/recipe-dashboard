@@ -61,11 +61,12 @@ The dashboard displays:
 The current dashboard suggestion uses a simple, deterministic recency rule:
 
 1. Consider active meals only.
-2. Prefer meals that have never been cooked.
-3. When multiple meals have never been cooked, choose the first alphabetically.
-4. Otherwise, choose the meal cooked least recently.
-5. Break equal-date ties alphabetically.
-6. When only one active meal exists, suggest it even if it is the most recently cooked meal.
+2. If any active meals have recipes attached, choose from those meals. Otherwise, use the active name-only meals.
+3. Within that group, prefer meals that have never been cooked.
+4. When multiple meals have never been cooked, choose the first alphabetically.
+5. Otherwise, choose the meal cooked least recently.
+6. Break equal-date ties alphabetically.
+7. When only one eligible meal exists, suggest it even if it is the most recently cooked meal.
 
 This is the approved rule for the current dashboard slice, not the final
 recommendation strategy. Future pantry and food-waste work may prioritize meals
