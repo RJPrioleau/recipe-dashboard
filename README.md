@@ -111,6 +111,8 @@ Amounts stay as saved and duplicate lines stay separate.
 The **Shopping List** below Ingredient Review updates as you check or uncheck
 ingredients. It shows only unchecked lines, grouped by recipe, with their saved
 amounts and any duplicates kept separate.
+Select **Copy Shopping List** to paste the current list into Notes, a message,
+or another app as plain text.
 
 ### Half-batch preview
 

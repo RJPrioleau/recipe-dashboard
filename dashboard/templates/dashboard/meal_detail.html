@@ -53,6 +53,8 @@
                 {% endif %}
             {% endfor %}
             <p data-shopping-empty hidden>Nothing to buy for this meal.</p>
+            <button type="button" data-shopping-copy disabled>Copy Shopping List</button>
+            <p data-shopping-copy-status role="status"></p>
         </section>
         <script src="{% static 'dashboard/ingredient_review.js' %}" defer></script>
     {% endif %}

@@ -269,7 +269,8 @@ saved quantities and displays duplicate lines separately.
 
 The **Shopping List** on the same meal page shows the unchecked lines, grouped
 by recipe. It uses the same saved amounts and keeps duplicates separate.
-The list updates when the operator changes a checkbox.
+The list updates when the operator changes a checkbox. **Copy Shopping List**
+copies those same lines to the clipboard as plain text with recipe headings.
 
 - Ingredient review combines the requirements from every selected recipe variant in the meal.
 - The operator manually marks ingredients as already available or still needed; automatic pantry inventory is not required.

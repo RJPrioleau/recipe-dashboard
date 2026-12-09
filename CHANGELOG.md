@@ -11,6 +11,9 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added Copy Shopping List to copy unchecked ingredients as plain text
+  grouped by recipe.
+
 - Added a shopping list that updates as ingredients are checked or unchecked,
   keeping saved amounts and duplicate lines separate within recipe groups.
 

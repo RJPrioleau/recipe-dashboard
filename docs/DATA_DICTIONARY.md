@@ -504,7 +504,8 @@ A shopping-list entry may include:
 - Breakdown by recipe
 - Checked or purchased status
 
-The first usable version exports the list without requiring grocery-store or Apple Notes integration. Exact export formats remain an open product decision.
+The local meal page supports copying the list as plain text. Other export
+formats remain open.
 
 ---
 

@@ -3,6 +3,8 @@ const mealKey = `recipe-dashboard:ingredients:${review.dataset.ingredientReview}
 const shoppingList = document.querySelector("[data-shopping-list]");
 const shoppingGroups = shoppingList.querySelectorAll("[data-shopping-group]");
 const emptyShoppingList = shoppingList.querySelector("[data-shopping-empty]");
+const copyButton = shoppingList.querySelector("[data-shopping-copy]");
+const copyStatus = shoppingList.querySelector("[data-shopping-copy-status]");
 const ingredientsByKey = new Map();
 
 function updateShoppingList() {
@@ -17,7 +19,29 @@ function updateShoppingList() {
         hasItems ||= groupHasItems;
     }
     emptyShoppingList.hidden = hasItems;
+    copyButton.disabled = !hasItems;
+    copyStatus.textContent = "";
 }
+
+copyButton.addEventListener("click", async () => {
+    const recipeLists = [];
+    for (const group of shoppingGroups) {
+        if (group.hidden) {
+            continue;
+        }
+        const heading = group.querySelector("h3").textContent.trim();
+        const items = group.querySelectorAll("[data-shopping-key]:not([hidden])");
+        const lines = Array.from(items, item => "- " + item.textContent.trim());
+        recipeLists.push([heading, ...lines].join("\n"));
+    }
+
+    try {
+        await navigator.clipboard.writeText(recipeLists.join("\n\n"));
+        copyStatus.textContent = "Shopping list copied.";
+    } catch {
+        copyStatus.textContent = "Couldn’t copy the list. You can select and copy the text above.";
+    }
+});
 
 for (const checkbox of review.querySelectorAll("[data-ingredient-key]")) {
     ingredientsByKey.set(checkbox.dataset.ingredientKey, checkbox);

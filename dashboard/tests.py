@@ -79,6 +79,7 @@ class SavedMealTests(TestCase):
 
         self.assertContains(response, "Ingredient Review")
         self.assertContains(response, "Shopping List")
+        self.assertContains(response, "Copy Shopping List")
         self.assertContains(response, "dashboard/ingredient_review.js")
         self.assertContains(response, "2 cups broth", count=4)
         self.assertContains(response, f'<li data-shopping-key="{entree_revision.pk}-1">2 cups broth</li>', html=True)
