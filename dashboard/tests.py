@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from recipes.models import Collection, Recipe, Revision, Variant
@@ -62,6 +62,71 @@ class SavedMealTests(TestCase):
                 response = self.client.post(self.create_url, self.data | changes)
                 self.assertEqual(response.status_code, 400)
                 self.assertFalse(Meal.objects.exists())
+
+    def test_cook_meal_switches_recipes_and_records_history_only_on_finish(self):
+        Revision.objects.create(
+            variant=self.entree, ingredients="Chicken", instructions="Roast the chicken.",
+        )
+        Revision.objects.create(
+            variant=self.side, ingredients="Rice", instructions="Simmer the rice.",
+        )
+        self.client.post(self.create_url, self.data)
+        meal = Meal.objects.get()
+        detail = reverse("meal_detail", args=[meal.pk])
+        start = reverse("cook_meal", args=[meal.pk])
+        side = reverse("cook_meal_recipe", args=[meal.pk, self.side.pk])
+        entree = reverse("cook_meal_recipe", args=[meal.pk, self.entree.pk])
+        finish = reverse("finish_cooking", args=[meal.pk])
+        home = reverse("home")
+
+        self.assertContains(self.client.get(detail), f'<a href="{start}">Start Cooking</a>', html=True)
+        self.assertContains(self.client.get(start), "Roast the chicken.")
+        response = self.client.get(side)
+        self.assertContains(response, "Simmer the rice.")
+        self.assertNotContains(response, "Roast the chicken.")
+        self.assertContains(response, f'<a href="{side}" aria-current="page">Rice — Original</a>', html=True)
+        self.assertContains(self.client.get(entree), "Roast the chicken.")
+        self.assertEqual(self.client.get(finish).status_code, 405)
+        self.assertFalse(CookingHistoryEntry.objects.exists())
+
+        response = self.client.post(finish, follow=True)
+        self.assertRedirects(response, home)
+        self.assertContains(response, "Finished cooking Chicken and rice.")
+        self.assertEqual(CookingHistoryEntry.objects.get(meal=meal).cooked_on, date.today())
+        response = self.client.post(finish, follow=True)
+        self.assertContains(response, "Chicken and rice is already recorded as cooked today.")
+        self.assertEqual(CookingHistoryEntry.objects.count(), 1)
+
+    def test_cooking_requires_an_active_meal_with_recipes_and_a_valid_component(self):
+        self.client.post(self.create_url, self.data)
+        meal = Meal.objects.get()
+        unrelated = reverse("cook_meal_recipe", args=[meal.pk, self.salad.pk])
+        self.assertEqual(self.client.get(unrelated).status_code, 404)
+        legacy = Meal.objects.create(name="Name-only meal")
+        meal.is_active = False
+        meal.save(update_fields=["is_active"])
+        for unavailable in (meal, legacy):
+            with self.subTest(meal=unavailable):
+                detail = reverse("meal_detail", args=[unavailable.pk])
+                start = reverse("cook_meal", args=[unavailable.pk])
+                finish = reverse("finish_cooking", args=[unavailable.pk])
+                self.assertNotContains(self.client.get(detail), "Start Cooking")
+                self.assertEqual(self.client.get(start).status_code, 404)
+                self.assertEqual(self.client.post(finish).status_code, 404)
+        self.assertFalse(CookingHistoryEntry.objects.exists())
+
+    def test_cooking_requires_sign_in_and_finish_requires_csrf(self):
+        self.client.post(self.create_url, self.data)
+        meal = Meal.objects.get()
+        start = reverse("cook_meal", args=[meal.pk])
+        finish = reverse("finish_cooking", args=[meal.pk])
+        self.client.logout()
+        self.assertRedirects(self.client.get(start), f"{reverse('login')}?next={start}")
+        self.assertRedirects(self.client.post(finish), f"{reverse('login')}?next={finish}")
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post(finish).status_code, 403)
+        self.assertFalse(CookingHistoryEntry.objects.exists())
 
     def test_ingredient_review_uses_current_revisions_and_keeps_duplicates_separate(self):
         Revision.objects.create(

@@ -114,6 +114,15 @@ amounts and any duplicates kept separate.
 Select **Copy Shopping List** to paste the current list into Notes, a message,
 or another app as plain text.
 
+### Cooking a saved meal
+
+Select **Start Cooking** on an active saved meal with recipes. The cooking
+view opens on the entrée. Select any recipe in the meal to see its current
+ingredients and instructions. Select **Finish Cooking** to record the meal
+for today and return to the dashboard. Opening, browsing, or leaving the
+cooking view does not record a meal. A meal already recorded today stays a
+single history entry.
+
 ### Half-batch preview
 
 Open a recipe preparation and select **Preview Half Batch**. The preview

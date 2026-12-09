@@ -11,6 +11,9 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added Start Cooking and Finish Cooking for saved meals. Browse recipes
+  freely and record cooking history on explicit completion.
+
 - Added Copy Shopping List to copy unchecked ingredients as plain text
   grouped by recipe.
 

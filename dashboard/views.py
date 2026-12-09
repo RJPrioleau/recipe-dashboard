@@ -3,6 +3,7 @@ from datetime import date
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Exists, F, Max, OuterRef, Prefetch
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import date_format
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -127,6 +128,45 @@ def meal_detail(request, pk):
         "components": components,
         "ingredient_groups": ingredient_groups,
     })
+
+
+def _get_cookable_meal(pk):
+    return get_object_or_404(
+        Meal.objects.filter(is_active=True).filter(
+            Exists(MealComponent.objects.filter(meal_id=OuterRef("pk"))),
+        ),
+        pk=pk,
+    )
+
+
+@require_GET
+def cook_meal(request, pk, variant_pk=None):
+    meal = _get_cookable_meal(pk)
+    components = list(meal.components.select_related("variant__recipe"))
+    if variant_pk is None:
+        selected = next(iter(components), None)
+    else:
+        selected = next((item for item in components if item.variant_id == variant_pk), None)
+    if selected is None:
+        raise Http404("Recipe is not in this meal.")
+
+    return render(request, "dashboard/cook_meal.html", {
+        "meal": meal,
+        "components": components,
+        "selected": selected,
+        "revision": selected.variant.revisions.first(),
+    })
+
+
+@require_POST
+def finish_cooking(request, pk):
+    meal = _get_cookable_meal(pk)
+    _, created = CookingHistoryEntry.objects.get_or_create(meal=meal, cooked_on=date.today())
+    if created:
+        messages.success(request, f"Finished cooking {meal.name}. Added to cooking history.")
+    else:
+        messages.info(request, f"{meal.name} is already recorded as cooked today.")
+    return redirect("home")
 
 
 @require_POST

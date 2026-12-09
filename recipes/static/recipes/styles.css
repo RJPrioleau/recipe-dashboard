@@ -5,7 +5,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid #825c20; outline-offs
 .cancel { margin-left: 16px; }
 textarea { box-sizing: border-box; width: 100%; padding: 12px; font: inherit; line-height: 1.5; resize: vertical; }
 .helptext { color: #5f625b; font-size: 14px; }
-.preparation-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 .recipe-list { padding-left: 20px; }
 .recipe-list li { padding: 8px 0; overflow-wrap: anywhere; }
 h1 { overflow-wrap: anywhere; }

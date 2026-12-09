@@ -93,3 +93,9 @@ button {
     gap: 8px;
     padding: 4px 0;
 }
+
+.preparation-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
