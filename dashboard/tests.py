@@ -8,7 +8,7 @@ from django.urls import reverse
 from recipes.models import Collection, Recipe, Revision, Variant
 
 from .forms import MarkAsCookedForm
-from .models import CookingHistoryEntry, Meal
+from .models import CookedPreparation, CookingHistoryEntry, Meal
 
 
 class SavedMealTests(TestCase):
@@ -80,22 +80,89 @@ class SavedMealTests(TestCase):
         home = reverse("home")
 
         self.assertContains(self.client.get(detail), f'<a href="{start}">Start Cooking</a>', html=True)
-        self.assertContains(self.client.get(start), "Roast the chicken.")
-        response = self.client.get(side)
+        started = self.client.get(start, follow=True)
+        self.assertContains(started, "Roast the chicken.")
+        token = started.context["cooking_token"]
+        response = self.client.get(side, {"cooking": token})
         self.assertContains(response, "Simmer the rice.")
         self.assertNotContains(response, "Roast the chicken.")
-        self.assertContains(response, f'<a href="{side}" aria-current="page">Rice — Original</a>', html=True)
-        self.assertContains(self.client.get(entree), "Roast the chicken.")
+        self.assertContains(response, 'aria-current="page">Rice — Original</a>')
+        self.assertContains(self.client.get(entree, {"cooking": token}), "Roast the chicken.")
         self.assertEqual(self.client.get(finish).status_code, 405)
         self.assertFalse(CookingHistoryEntry.objects.exists())
 
-        response = self.client.post(finish, follow=True)
+        self.assertFalse(CookedPreparation.objects.exists())
+        response = self.client.post(finish, {"cooking": token}, follow=True)
         self.assertRedirects(response, home)
         self.assertContains(response, "Finished cooking Chicken and rice.")
         self.assertEqual(CookingHistoryEntry.objects.get(meal=meal).cooked_on, date.today())
-        response = self.client.post(finish, follow=True)
+        response = self.client.post(finish, {"cooking": token}, follow=True)
         self.assertContains(response, "Chicken and rice is already recorded as cooked today.")
         self.assertEqual(CookingHistoryEntry.objects.count(), 1)
+        self.assertEqual(CookedPreparation.objects.count(), 2)
+
+    def test_cooking_history_keeps_original_preparations_after_edits(self):
+        first = Revision.objects.create(
+            variant=self.entree, ingredients="Chicken", instructions="Roast slowly.",
+        )
+        second = Revision.objects.create(
+            variant=self.side, ingredients="Rice", instructions="Simmer covered.",
+        )
+        Revision.objects.create(variant=self.salad, ingredients="Lettuce", instructions="Toss.")
+        self.client.post(self.create_url, self.data)
+        meal = Meal.objects.get()
+        start = reverse("cook_meal", args=[meal.pk])
+        finish = reverse("finish_cooking", args=[meal.pk])
+        token = self.client.get(start, follow=True).context["cooking_token"]
+
+        Revision.objects.create(variant=self.entree, ingredients="Chicken", instructions="Grill.")
+        self.client.post(reverse("meal_edit", args=[meal.pk]), self.data | {
+            "name": "Chicken and salad", "additional_recipes": [self.salad.pk],
+        })
+        old_side = reverse("cook_meal_recipe", args=[meal.pk, self.side.pk])
+        old_entree = reverse("cook_meal_recipe", args=[meal.pk, self.entree.pk])
+        self.assertContains(self.client.get(old_side, {"cooking": token}), "Simmer covered.")
+        self.assertContains(self.client.get(old_entree, {"cooking": token}), "Roast slowly.")
+        self.assertFalse(CookingHistoryEntry.objects.exists())
+
+        self.assertRedirects(self.client.post(finish, {"cooking": token}), reverse("home"))
+        entry = CookingHistoryEntry.objects.get(meal=meal)
+        self.assertEqual(entry.meal_name_at_start, "Chicken and rice")
+        self.assertEqual(
+            list(entry.preparations.values_list("revision_id", "is_entree")),
+            [(first.pk, True), (second.pk, False)],
+        )
+        self.entree.recipe.name = "Grilled Chicken"
+        self.entree.recipe.save(update_fields=["name"])
+        record = reverse("cooking_record", args=[meal.pk, entry.pk])
+        self.assertContains(self.client.get(reverse("meal_detail", args=[meal.pk])), f'href="{record}"')
+        response = self.client.get(record)
+        self.assertContains(response, "Chicken and rice")
+        self.assertContains(response, "Roast Chicken — Original")
+        self.assertNotContains(response, "Grilled Chicken")
+        self.assertContains(response, reverse("recipes:revision", args=[first.pk]))
+        self.assertContains(response, reverse("recipes:revision", args=[second.pk]))
+
+    def test_finish_requires_snapshot_and_preserves_a_same_day_history_entry(self):
+        Revision.objects.create(variant=self.entree, ingredients="Chicken", instructions="Roast.")
+        Revision.objects.create(variant=self.side, ingredients="Rice", instructions="Simmer.")
+        self.client.post(self.create_url, self.data)
+        meal = Meal.objects.get()
+        other = Meal.objects.create(name="Another meal")
+        finish = reverse("finish_cooking", args=[meal.pk])
+        self.assertEqual(self.client.post(finish).status_code, 404)
+        token = self.client.get(reverse("cook_meal", args=[meal.pk]), follow=True).context["cooking_token"]
+        self.assertEqual(self.client.post(finish, {"cooking": token + "invalid"}).status_code, 404)
+        other_finish = reverse("finish_cooking", args=[other.pk])
+        self.assertEqual(self.client.post(other_finish, {"cooking": token}).status_code, 404)
+        self.assertFalse(CookingHistoryEntry.objects.exists())
+
+        entry = CookingHistoryEntry.objects.create(meal=meal, cooked_on=date.today())
+        record = reverse("cooking_record", args=[meal.pk, entry.pk])
+        self.assertContains(self.client.get(record), "No recipe preparations were recorded")
+        self.assertRedirects(self.client.post(finish, {"cooking": token}), reverse("home"))
+        self.assertEqual(CookingHistoryEntry.objects.get().pk, entry.pk)
+        self.assertEqual(entry.preparations.count(), 2)
 
     def test_cooking_requires_an_active_meal_with_recipes_and_a_valid_component(self):
         self.client.post(self.create_url, self.data)

@@ -1,0 +1,24 @@
+{% extends "dashboard/meal_base.html" %}
+
+{% block title %}Cooking record for {{ meal_name }}{% endblock %}
+
+{% block content %}
+    <h1>{{ meal_name }}</h1>
+    <p>Cooked on {{ entry.cooked_on }}.</p>
+    <p><a href="{% url 'meal_detail' entry.meal_id %}">Back to meal</a></p>
+    <section>
+        <h2>Preparations used</h2>
+        {% if preparations %}
+            <ul>
+                {% for preparation in preparations %}
+                    <li>
+                        {% if preparation.is_entree %}<strong>Entrée</strong>{% endif %}
+                        <a href="{% url 'recipes:revision' preparation.revision_id %}">{{ preparation.recipe_name }} — {{ preparation.variant_name }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No recipe preparations were recorded for this entry.</p>
+        {% endif %}
+    </section>
+{% endblock %}

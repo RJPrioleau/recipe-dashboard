@@ -47,6 +47,7 @@ milestone is the first useful recipe library defined in `docs/PRODUCT.md`:
 - [x] Show unchecked ingredients in a shopping list grouped by recipe (local).
 - [x] Copy the shopping list as plain text grouped by recipe (local).
 - [x] Open a saved meal for cooking, switch recipes, and record explicit completion (local).
+- [x] Preserve the recipe variants and revisions used in a completed meal (local).
 - [ ] Shared online access from desktop and Surface with preserved recipe data.
 
 PythonAnywhere's free plan with SQLite is approved for initial shared hosting.

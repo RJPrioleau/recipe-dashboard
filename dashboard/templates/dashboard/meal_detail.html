@@ -61,4 +61,14 @@
         </section>
         <script src="{% static 'dashboard/ingredient_review.js' %}" defer></script>
     {% endif %}
+    {% if history_entries %}
+        <section>
+            <h2>Cooking History</h2>
+            <ul>
+                {% for entry in history_entries %}
+                    <li><a href="{% url 'cooking_record' meal.pk entry.pk %}">{{ entry.cooked_on }}</a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
 {% endblock %}

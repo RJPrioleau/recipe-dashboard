@@ -118,10 +118,12 @@ or another app as plain text.
 
 Select **Start Cooking** on an active saved meal with recipes. The cooking
 view opens on the entrée. Select any recipe in the meal to see its current
-ingredients and instructions. Select **Finish Cooking** to record the meal
-for today and return to the dashboard. Opening, browsing, or leaving the
-cooking view does not record a meal. A meal already recorded today stays a
-single history entry.
+ingredients and instructions as they were when you started cooking. Select
+**Finish Cooking** to record the meal for today with those exact preparations
+and return to the dashboard. Opening, browsing, or leaving the cooking view
+does not record a meal. Open a date under **Cooking History** on the meal page
+to see the recorded preparations and view their revisions. Repeated finishes
+on the same day preserve the first recorded preparations.
 
 ### Half-batch preview
 

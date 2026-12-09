@@ -1,17 +1,23 @@
 from datetime import date
 
 from django.contrib import messages
+from django.core import signing
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Exists, F, Max, OuterRef, Prefetch
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.formats import date_format
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from recipes.models import Revision
 
 from .forms import MarkAsCookedForm, SavedMealForm
-from .models import CookingHistoryEntry, Meal, MealComponent
+from .models import CookedPreparation, CookingHistoryEntry, Meal, MealComponent
+
+
+COOKING_SNAPSHOT_SALT = "dashboard.cooking-snapshot"
 
 
 def _get_dashboard(suggestion_number):
@@ -36,7 +42,7 @@ def _get_dashboard(suggestion_number):
     if last_history_entry:
         dashboard["last_cooked_meal"] = {
             "pk": last_history_entry.meal_id,
-            "name": last_history_entry.meal.name,
+            "name": last_history_entry.meal_name_at_start or last_history_entry.meal.name,
             "cooked_on": last_history_entry.cooked_on,
         }
 
@@ -104,12 +110,16 @@ def meal_save(request, pk=None):
     }, status=400 if form.is_bound else 200)
 
 
+def _components_with_current_revisions(meal):
+    return meal.components.select_related("variant__recipe").prefetch_related(
+        Prefetch("variant__revisions", queryset=Revision.objects.all()[:1], to_attr="current_revisions"),
+    )
+
+
 @require_GET
 def meal_detail(request, pk):
     meal = get_object_or_404(Meal, pk=pk)
-    components = meal.components.select_related("variant__recipe").prefetch_related(
-        Prefetch("variant__revisions", queryset=Revision.objects.all()[:1], to_attr="current_revisions"),
-    )
+    components = _components_with_current_revisions(meal)
     ingredient_groups = []
     for component in components:
         revisions = component.variant.current_revisions
@@ -127,46 +137,113 @@ def meal_detail(request, pk):
         "meal": meal,
         "components": components,
         "ingredient_groups": ingredient_groups,
+        "history_entries": meal.cooking_history_entries.all(),
     })
 
 
-def _get_cookable_meal(pk):
-    return get_object_or_404(
-        Meal.objects.filter(is_active=True).filter(
-            Exists(MealComponent.objects.filter(meal_id=OuterRef("pk"))),
-        ),
-        pk=pk,
-    )
+def _load_cooking_snapshot(token, meal, user):
+    try:
+        snapshot = signing.loads(token, salt=COOKING_SNAPSHOT_SALT)
+    except signing.BadSignature as error:
+        raise Http404("Open the meal and select Start Cooking first.") from error
+    if snapshot["meal_id"] != meal.pk or snapshot["user_id"] != user.pk:
+        raise Http404("This cooking run does not belong to this meal and account.")
+    return snapshot
 
 
 @require_GET
-def cook_meal(request, pk, variant_pk=None):
-    meal = _get_cookable_meal(pk)
-    components = list(meal.components.select_related("variant__recipe"))
-    if variant_pk is None:
-        selected = next(iter(components), None)
-    else:
-        selected = next((item for item in components if item.variant_id == variant_pk), None)
+def start_cooking(request, pk):
+    meal = get_object_or_404(Meal, pk=pk, is_active=True)
+    components = list(_components_with_current_revisions(meal))
+    if not components:
+        raise Http404("This meal has no recipes.")
+    if any(not component.variant.current_revisions for component in components):
+        messages.error(request, "Save a preparation for every recipe before starting this meal.")
+        return redirect("meal_detail", pk=meal.pk)
+
+    preparations = [
+        {
+            "variant_id": component.variant_id,
+            "revision_id": component.variant.current_revisions[0].pk,
+            "recipe_name": component.variant.recipe.name,
+            "variant_name": component.variant.name,
+            "is_entree": component.is_entree,
+        }
+        for component in components
+    ]
+    token = signing.dumps({
+        "meal_id": meal.pk,
+        "meal_name": meal.name,
+        "user_id": request.user.pk,
+        "preparations": preparations,
+    }, salt=COOKING_SNAPSHOT_SALT, compress=True)
+    return redirect(reverse(
+        "cook_meal_recipe", kwargs={"pk": meal.pk, "variant_pk": preparations[0]["variant_id"]},
+        query={"cooking": token},
+    ))
+
+
+@require_GET
+def cook_meal(request, pk, variant_pk):
+    meal = get_object_or_404(Meal, pk=pk)
+    token = request.GET.get("cooking", "")
+    snapshot = _load_cooking_snapshot(token, meal, request.user)
+    preparations = snapshot["preparations"]
+    selected = next((item for item in preparations if item["variant_id"] == variant_pk), None)
     if selected is None:
         raise Http404("Recipe is not in this meal.")
 
     return render(request, "dashboard/cook_meal.html", {
         "meal": meal,
-        "components": components,
+        "meal_name": snapshot["meal_name"],
+        "preparations": preparations,
         "selected": selected,
-        "revision": selected.variant.revisions.first(),
+        "revision": get_object_or_404(Revision, pk=selected["revision_id"]),
+        "cooking_token": token,
     })
 
 
 @require_POST
 def finish_cooking(request, pk):
-    meal = _get_cookable_meal(pk)
-    _, created = CookingHistoryEntry.objects.get_or_create(meal=meal, cooked_on=date.today())
+    meal = get_object_or_404(Meal, pk=pk)
+    snapshot = _load_cooking_snapshot(request.POST.get("cooking", ""), meal, request.user)
+    meal_name = snapshot["meal_name"]
+    preparations = snapshot["preparations"]
+    revision_ids = {item["revision_id"] for item in preparations}
+    with transaction.atomic():
+        if Revision.objects.filter(pk__in=revision_ids).count() != len(revision_ids):
+            raise Http404("A preparation from this cooking run is no longer available.")
+        entry, created = CookingHistoryEntry.objects.get_or_create(meal=meal, cooked_on=date.today())
+        captured = CookingHistoryEntry.objects.filter(pk=entry.pk, meal_name_at_start="").update(
+            meal_name_at_start=meal_name,
+        )
+        if captured:
+            CookedPreparation.objects.bulk_create([
+                CookedPreparation(
+                    entry=entry, revision_id=item["revision_id"], recipe_name=item["recipe_name"],
+                    variant_name=item["variant_name"], is_entree=item["is_entree"],
+                )
+                for item in preparations
+            ])
     if created:
-        messages.success(request, f"Finished cooking {meal.name}. Added to cooking history.")
+        messages.success(request, f"Finished cooking {meal_name}. Added to cooking history.")
+    elif captured:
+        messages.success(request, f"Saved the recipes used for {meal_name} to today’s cooking record.")
     else:
-        messages.info(request, f"{meal.name} is already recorded as cooked today.")
+        messages.info(request, f"{meal_name} is already recorded as cooked today.")
     return redirect("home")
+
+
+@require_GET
+def cooking_record(request, pk, entry_pk):
+    entry = get_object_or_404(
+        CookingHistoryEntry.objects.select_related("meal"), pk=entry_pk, meal_id=pk,
+    )
+    return render(request, "dashboard/cooking_record.html", {
+        "entry": entry,
+        "meal_name": entry.meal_name_at_start or entry.meal.name,
+        "preparations": entry.preparations.all(),
+    })
 
 
 @require_POST

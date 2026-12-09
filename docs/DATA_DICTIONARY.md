@@ -511,9 +511,12 @@ formats remain open.
 
 ## Cooking Session
 
-The initial cooking view shows an active saved meal's current preparations.
-It records a meal and date through **Finish Cooking**. Browsing recipes does
-not create a stored session or record step progress.
+The cooking view pins an active saved meal's selected variants and current
+revisions at **Start Cooking**. **Finish Cooking** saves the meal name, date,
+and ordered preparations used. Each preparation records its recipe name,
+variant name, entrée role, and reference to the protected revision. Browsing
+does not create a history entry or record step progress. Older entries can
+still contain only the meal and date.
 
 A cooking session represents the active process of preparing one selected saved or custom meal.
 

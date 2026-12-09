@@ -281,10 +281,13 @@ copies those same lines to the clipboard as plain text with recipe headings.
 ## Approved Cooking Session Behavior
 
 The first local cooking view opens from an active saved meal with recipes.
-It starts with the entrée and lets the operator switch freely between
-preparations, reading their current saved instructions. **Finish Cooking**
-records the meal for today and returns to the dashboard. Browsing does not
-record history. An existing meal entry for today is reused.
+It starts with the entrée, pins the selected variants and current revisions
+for that cooking run, and lets the operator switch freely between them.
+**Finish Cooking** records those preparations and the meal name for today and
+returns to the dashboard. Browsing does not record history. The meal's
+Cooking History links to past preparations, which remain available after
+later edits. Finishing can add preparations to a same-day entry that had
+none. A completed record retains its first captured preparations.
 
 - A cooking session represents the active preparation of one selected meal.
 - Cooking steps are displayed in a suggested order, but the operator may move freely among recipes and steps.

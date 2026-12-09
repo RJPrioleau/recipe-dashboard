@@ -1,34 +1,31 @@
 {% extends "dashboard/meal_base.html" %}
 
-{% block title %}Cooking {{ meal.name }}{% endblock %}
+{% block title %}Cooking {{ meal_name }}{% endblock %}
 
 {% block content %}
-    <h1>Cooking {{ meal.name }}</h1>
+    <h1>Cooking {{ meal_name }}</h1>
     <p><a href="{% url 'meal_detail' meal.pk %}">Back to meal</a></p>
     <nav aria-label="Recipes in this meal">
         <ul>
-            {% for component in components %}
-                <li><a href="{% url 'cook_meal_recipe' meal.pk component.variant_id %}"{% if component.pk == selected.pk %} aria-current="page"{% endif %}>{{ component.variant }}</a></li>
+            {% for preparation in preparations %}
+                <li><a href="{% url 'cook_meal_recipe' meal.pk preparation.variant_id %}?cooking={{ cooking_token|urlencode }}"{% if preparation.variant_id == selected.variant_id %} aria-current="page"{% endif %}>{{ preparation.recipe_name }} — {{ preparation.variant_name }}</a></li>
             {% endfor %}
         </ul>
     </nav>
     <section>
-        <h2>{{ selected.variant }}</h2>
-        {% if revision %}
-            <h3>Ingredients</h3>
-            <div class="preparation-text">{{ revision.ingredients }}</div>
-            <h3>Instructions</h3>
-            <div class="preparation-text">{{ revision.instructions }}</div>
-            {% if revision.notes %}
-                <h3>Notes</h3>
-                <div class="preparation-text">{{ revision.notes }}</div>
-            {% endif %}
-        {% else %}
-            <p>No instructions have been saved for this preparation.</p>
+        <h2>{{ selected.recipe_name }} — {{ selected.variant_name }}</h2>
+        <h3>Ingredients</h3>
+        <div class="preparation-text">{{ revision.ingredients }}</div>
+        <h3>Instructions</h3>
+        <div class="preparation-text">{{ revision.instructions }}</div>
+        {% if revision.notes %}
+            <h3>Notes</h3>
+            <div class="preparation-text">{{ revision.notes }}</div>
         {% endif %}
     </section>
     <form method="post" action="{% url 'finish_cooking' meal.pk %}">
         {% csrf_token %}
+        <input type="hidden" name="cooking" value="{{ cooking_token }}">
         <button type="submit">Finish Cooking</button>
     </form>
 {% endblock %}

@@ -11,6 +11,9 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Cooking history now preserves the preparations selected at Start Cooking
+  when the operator selects Finish Cooking.
+
 - Added Start Cooking and Finish Cooking for saved meals. Browse recipes
   freely and record cooking history on explicit completion.
 

@@ -36,6 +36,7 @@ class CookingHistoryEntry(models.Model):
     meal = models.ForeignKey(Meal, on_delete=models.PROTECT, related_name="cooking_history_entries")
     cooked_on = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
+    meal_name_at_start = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ["-cooked_on", "-created_at"]
@@ -49,4 +50,17 @@ class CookingHistoryEntry(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.meal} cooked on {self.cooked_on}"
+        return f"{self.meal_name_at_start or self.meal} cooked on {self.cooked_on}"
+
+
+class CookedPreparation(models.Model):
+    entry = models.ForeignKey(
+        CookingHistoryEntry, on_delete=models.CASCADE, related_name="preparations",
+    )
+    revision = models.ForeignKey("recipes.Revision", on_delete=models.PROTECT)
+    recipe_name = models.CharField(max_length=200)
+    variant_name = models.CharField(max_length=200)
+    is_entree = models.BooleanField()
+
+    class Meta:
+        ordering = ["pk"]
