@@ -65,9 +65,7 @@ def _render_home(request, mark_as_cooked_form=None, status=200):
         {
             "dashboard": dashboard,
             "mark_as_cooked_form": mark_as_cooked_form,
-            "saved_meals": Meal.objects.filter(
-                is_active=True, components__isnull=False,
-            ).distinct(),
+            "saved_meals": Meal.objects.all(),
         },
         status=status,
     )
@@ -78,15 +76,18 @@ def home(request):
 
 
 @require_http_methods(["GET", "POST"])
-def meal_create(request):
-    form = SavedMealForm(request.POST if request.method == "POST" else None)
+def meal_save(request, pk=None):
+    meal = get_object_or_404(Meal, pk=pk) if pk is not None else None
+    form = SavedMealForm(request.POST if request.method == "POST" else None, instance=meal)
     if request.method == "POST" and form.is_valid():
         meal = form.save_meal()
         return redirect("meal_detail", pk=meal.pk)
 
     return render(request, "dashboard/meal_form.html", {
         "form": form,
-        "can_create_meal": form.fields["entree"].queryset.count() >= 2,
+        "meal": meal,
+        "title": "Edit Meal" if meal else "Create a meal",
+        "can_save_meal": form.is_bound or form.fields["entree"].queryset.count() >= 2,
     }, status=400 if form.is_bound else 200)
 
 

@@ -27,6 +27,15 @@ class SavedMealForm(forms.ModelForm):
         ).order_by("recipe__name", "pk")
         self.fields["entree"].queryset = choices
         self.fields["additional_recipes"].queryset = choices
+        if self.instance.pk:
+            components = list(self.instance.components.all())
+            self.initial["entree"] = next(
+                (component.variant_id for component in components if component.is_entree),
+                None,
+            )
+            self.initial["additional_recipes"] = [
+                component.variant_id for component in components if not component.is_entree
+            ]
 
     def clean(self):
         cleaned = super().clean()
@@ -38,7 +47,12 @@ class SavedMealForm(forms.ModelForm):
 
     @transaction.atomic
     def save_meal(self):
-        meal = self.save()
+        meal = self.save(commit=False)
+        if meal.pk:
+            meal.save(update_fields=["name", "updated_at"])
+            meal.components.all().delete()
+        else:
+            meal.save()
         MealComponent.objects.bulk_create([
             MealComponent(meal=meal, variant=self.cleaned_data["entree"], is_entree=True),
             *[

@@ -218,8 +218,10 @@ The application suggests complete meals that already exist as approved meal comb
 The local saved-meal slice lets the operator create a named meal from the
 dashboard, designate an entrée, and choose at least one different recipe.
 Each component references the recipe's default variant at creation. The
-dashboard links to meal details and their preparations. Existing name-only
-meals retain their history and remain eligible for suggestions and Mark as Cooked.
+dashboard links to meal details and their preparations. The operator can
+open any meal from Saved Meals and edit its name, entrée, and additional
+recipes, including filling in a name-only meal. Edits update the existing
+meal and preserve its history and active status.
 
 - Meals are assembled from multiple reusable recipes.
 - Each meal contains one entrée and at least one additional recipe.

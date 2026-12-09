@@ -98,9 +98,10 @@ Run the dashboard and recipe regression tests with `python manage.py test`.
 From the dashboard, select **Create a meal** under **Saved Meals**. Give it a
 name, pick the entrée, and check one or more additional recipes. Selections use
 each recipe's default preparation. Select a saved meal from the dashboard to
-see its recipes and open their preparation pages. Existing meals recorded before
-this feature can still be suggested and marked as cooked. Their detail pages
-explain when they have no recipes yet.
+see its recipes and open their preparation pages. Select **Edit Meal** to
+rename it, change its entrée, or add and remove recipes. Older meals without
+recipes are also listed under **Saved Meals** and can be filled in there.
+Editing a meal keeps its existing cooking history attached.
 
 ## PythonAnywhere production settings
 

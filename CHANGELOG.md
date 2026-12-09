@@ -6,6 +6,9 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added Edit Meal for updating names and recipes, including filling in older
+  meals while preserving their cooking history.
+
 - Added saved meals with an entrée and at least one additional recipe, plus
   dashboard links to meal details and their preparations.
 

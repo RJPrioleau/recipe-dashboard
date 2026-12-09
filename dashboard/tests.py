@@ -21,6 +21,8 @@ class SavedMealTests(TestCase):
         cls.other_variant = Variant.objects.create(recipe=chicken, name="Spicy")
         rice = Recipe.objects.create(name="Rice", collection=collection)
         cls.side = Variant.objects.create(recipe=rice, name="Original", is_default=True)
+        salad = Recipe.objects.create(name="Salad", collection=collection)
+        cls.salad = Variant.objects.create(recipe=salad, name="Original", is_default=True)
 
     def setUp(self):
         self.client.force_login(self.user)
@@ -69,16 +71,67 @@ class SavedMealTests(TestCase):
         self.assertContains(self.client.get(detail), "No recipes have been added to this meal.")
         self.assertEqual(meal.cooking_history_entries.count(), 1)
 
+    def test_edit_updates_name_and_components_on_same_meal(self):
+        self.client.post(self.create_url, self.data)
+        meal = Meal.objects.get()
+        history = CookingHistoryEntry.objects.create(meal=meal, cooked_on=date.today())
+        detail = reverse("meal_detail", args=[meal.pk])
+        edit = reverse("meal_edit", args=[meal.pk])
+        self.assertContains(self.client.get(detail), f'href="{edit}"')
+        form = self.client.get(edit).context["form"]
+        self.assertEqual(form["name"].value(), self.data["name"])
+        self.assertEqual(form["entree"].value(), self.entree.pk)
+        self.assertEqual(form["additional_recipes"].value(), [self.side.pk])
+
+        updated = self.data | {
+            "name": "Rice and salad", "entree": self.side.pk, "additional_recipes": [self.salad.pk],
+        }
+        self.assertRedirects(self.client.post(edit, updated), detail)
+        meal.refresh_from_db()
+        self.assertEqual(meal.name, "Rice and salad")
+        self.assertEqual(
+            list(meal.components.values_list("variant_id", "is_entree")),
+            [(self.side.pk, True), (self.salad.pk, False)],
+        )
+        self.assertEqual(Meal.objects.count(), 1)
+        self.assertEqual(meal.cooking_history_entries.get(), history)
+
+    def test_legacy_meal_can_be_edited_from_saved_meals(self):
+        meal = Meal.objects.create(name="Older dinner", is_active=False)
+        history = CookingHistoryEntry.objects.create(meal=meal, cooked_on=date.today())
+        detail = reverse("meal_detail", args=[meal.pk])
+        edit = reverse("meal_edit", args=[meal.pk])
+        dashboard = self.client.get(reverse("home"))
+        self.assertIn(meal, dashboard.context["saved_meals"])
+        self.assertContains(self.client.get(detail), f'href="{edit}"')
+        self.assertRedirects(self.client.post(edit, self.data), detail)
+        meal.refresh_from_db()
+        self.assertEqual(meal.components.count(), 2)
+        self.assertFalse(meal.is_active)
+        self.assertEqual(meal.cooking_history_entries.get(), history)
+
+    def test_invalid_edit_preserves_saved_name_and_recipes(self):
+        self.client.post(self.create_url, self.data)
+        meal = Meal.objects.get()
+        edit = reverse("meal_edit", args=[meal.pk])
+        response = self.client.post(edit, self.data | {"name": "Unsaved", "additional_recipes": []})
+        self.assertEqual(response.status_code, 400)
+        meal.refresh_from_db()
+        self.assertEqual(meal.name, self.data["name"])
+        self.assertEqual(meal.components.count(), 2)
+
     def test_meal_pages_and_creation_require_sign_in(self):
         meal = Meal.objects.create(name="Private meal")
         self.client.logout()
-        for url in (self.create_url, reverse("meal_detail", args=[meal.pk])):
+        edit = reverse("meal_edit", args=[meal.pk])
+        for url in (self.create_url, reverse("meal_detail", args=[meal.pk]), edit):
             with self.subTest(url=url):
                 self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
         self.assertRedirects(
             self.client.post(self.create_url, self.data),
             f"{reverse('login')}?next={self.create_url}",
         )
+        self.assertRedirects(self.client.post(edit, self.data), f"{reverse('login')}?next={edit}")
         self.assertEqual(Meal.objects.count(), 1)
 
 

@@ -4,6 +4,7 @@
 
 {% block content %}
     <h1>{{ meal.name }}</h1>
+    <p><a href="{% url 'meal_edit' meal.pk %}">Edit Meal</a></p>
     <section>
         <h2>Recipes in this meal</h2>
         <ul>
