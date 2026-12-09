@@ -11,6 +11,9 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added a shopping list that updates as ingredients are checked or unchecked,
+  keeping saved amounts and duplicate lines separate within recipe groups.
+
 - Added Ingredient Review on saved meals with separate, tab-local checkboxes
   for each recipe's saved ingredient lines.
 

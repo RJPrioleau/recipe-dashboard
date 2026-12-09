@@ -108,6 +108,10 @@ lines grouped by preparation. Check the ingredients you already have. Checks
 are kept in the current browser tab, including after reloading the page.
 Amounts stay as saved and duplicate lines stay separate.
 
+The **Shopping List** below Ingredient Review updates as you check or uncheck
+ingredients. It shows only unchecked lines, grouped by recipe, with their saved
+amounts and any duplicates kept separate.
+
 ### Half-batch preview
 
 Open a recipe preparation and select **Preview Half Batch**. The preview

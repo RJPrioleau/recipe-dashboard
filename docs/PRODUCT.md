@@ -267,6 +267,10 @@ preparation's current saved ingredient lines with separate checkboxes for what
 is available. Checks are temporary to the browser tab. This slice keeps the
 saved quantities and displays duplicate lines separately.
 
+The **Shopping List** on the same meal page shows the unchecked lines, grouped
+by recipe. It uses the same saved amounts and keeps duplicates separate.
+The list updates when the operator changes a checkbox.
+
 - Ingredient review combines the requirements from every selected recipe variant in the meal.
 - The operator manually marks ingredients as already available or still needed; automatic pantry inventory is not required.
 - Compatible duplicate ingredients are combined into one shopping total while preserving a breakdown showing which recipe uses each amount.

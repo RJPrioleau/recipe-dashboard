@@ -38,6 +38,22 @@
                 {% endif %}
             {% endfor %}
         </section>
+        <section data-shopping-list aria-labelledby="shopping-list-heading" hidden>
+            <h2 id="shopping-list-heading">Shopping List</h2>
+            {% for group in ingredient_groups %}
+                {% if group.items %}
+                    <div data-shopping-group>
+                        <h3>{{ group.variant }}</h3>
+                        <ul>
+                            {% for item in group.items %}
+                                <li data-shopping-key="{{ item.key }}">{{ item.text }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <p data-shopping-empty hidden>Nothing to buy for this meal.</p>
+        </section>
         <script src="{% static 'dashboard/ingredient_review.js' %}" defer></script>
     {% endif %}
 {% endblock %}

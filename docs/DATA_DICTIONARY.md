@@ -492,6 +492,10 @@ Required seasonings always appear during ingredient review, even when their exac
 
 A shopping list contains the ingredients still needed after ingredient review.
 
+The local meal page shows the unchecked lines from the current tab's review,
+grouped by preparation. Each line keeps its saved amount and appears separately,
+including duplicates.
+
 A shopping-list entry may include:
 
 - Ingredient
