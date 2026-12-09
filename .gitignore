@@ -1,5 +1,6 @@
 # Machine-specific PyCharm project state
 .idea/
+/.edge-profile/
 
 # Python virtual environment
 .venv/
@@ -11,6 +12,7 @@ __pycache__/
 # Local application data
 db.sqlite3
 backups/
+/staticfiles/
 
 # Local Environment variables and secrets
 .env

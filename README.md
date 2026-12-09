@@ -5,9 +5,9 @@ Recipe Dashboard helps a household decide what to cook next by combining recipes
 Product discovery is complete, and implementation has started. The project is bootstrapped with Python 3.14, Django 5.2 LTS, SQLite, Django templates, HTML, CSS, and limited JavaScript. Detailed application architecture and deployment remain open.
 
 The local recipe library supports manual entry, operator-managed collections,
-named variants, and preserved revision history. Shared online access from desktop
-and Surface is planned on PythonAnywhere Free with SQLite; deployment, login
-protection, and backup/restore remain unfinished. See the
+named variants, and preserved revision history. The dashboard and recipe library
+require sign-in. Everyday use is local on 2TEARS, and PythonAnywhere deployment
+is paused. See the
 [approved scope](docs/PRODUCT.md#first-useful-recipe-library--approved-2026-09-07).
 
 ## First Usable Version
@@ -51,6 +51,11 @@ Apply database migrations:
 python .\manage.py migrate
 ```
 
+Use your existing Django account to sign in. For a fresh local database, run
+`python manage.py createsuperuser` after applying migrations to create an
+operator account with admin access. Select **Log out** on the dashboard or in
+the recipe library to end your session. Use HTTPS when hosting the app.
+
 With the development server running, open `http://127.0.0.1:8000/recipes/` (or
 choose **Open Recipe Library** on the dashboard). Create a collection such as
 Sauces, then choose **Add Recipe or Variant → New Recipe**. For the ranch trial,
@@ -71,6 +76,13 @@ Run the Django development server:
 python .\manage.py runserver
 ```
 
+On Windows, you can also run **Open Recipe Dashboard.cmd** or use a Start
+menu shortcut pointing to it. The launcher starts Django on
+`http://127.0.0.1:8000/` and opens a dedicated Edge window. Closing that
+window stops the server started by the shortcut. The window uses a separate
+Edge profile, so it may ask you to sign in the first time. Stop any manually
+started server on port 8000 before using the shortcut.
+
 Verify the Django configuration:
 
 ```powershell
@@ -80,6 +92,33 @@ python .\manage.py check
 Read `AGENTS.md` and the repository documentation before making implementation or architectural decisions.
 
 Run the dashboard and recipe regression tests with `python manage.py test`.
+
+## PythonAnywhere production settings
+
+The default development commands continue to use `config.settings`. For the
+hosted app, select `config.production` by setting `DJANGO_SETTINGS_MODULE`
+before loading Django in the PythonAnywhere Web tab's WSGI file. Use the same
+settings and environment variables for the hosted management commands.
+
+| Environment variable | Hosted value |
+| --- | --- |
+| `RECIPE_DASHBOARD_SECRET_KEY` | A separate generated Django secret, kept in the hosting environment. |
+| `RECIPE_DASHBOARD_HOST` | The assigned hostname, without a scheme or port. |
+| `RECIPE_DASHBOARD_DB_PATH` | An absolute SQLite path outside the Git checkout and web-served directories. Use a separate sample database for the initial deployment. |
+
+Enable **Force HTTPS** on the PythonAnywhere Web tab. The host handles HTTP
+redirects and Django sets secure session and CSRF cookies. Django's deployment
+check will still flag the missing application-level redirect and HSTS. Check
+the actual HTTP-to-HTTPS redirect on the hosted site before using it.
+
+Run `python manage.py collectstatic` with production settings, then map
+`/static/` to the checkout's `staticfiles` directory on the Web tab. Verify
+the sample site's sign-in, sign-out, protected recipe links, and styling
+before transferring any household data.
+
+[PythonAnywhere Django setup](https://help.pythonanywhere.com/pages/DeployExistingDjangoProject/) ·
+[Force HTTPS](https://help.pythonanywhere.com/pages/ForcingHTTPS/) ·
+[Django static files](https://help.pythonanywhere.com/pages/DjangoStaticFiles/)
 
 ## Local database backups
 
@@ -94,7 +133,9 @@ create a timestamped database in `backups/`. Both the working database and backu
 files are ignored by Git. Run it after recipe-entry sessions to capture new data.
 Entries saved after a backup need a later backup.
 
-The first backup was opened separately, passed an integrity check, and matched
-the recipe data at creation. Restoring into a separate test database is deferred;
-no `restore_backup_test.py` exists yet. Backups currently remain on this computer;
-an independent copy and tested recovery are still needed.
+A local restore drill copied the preserved backup to the ignored
+`backups/restore_test.sqlite3`, checked SQLite integrity and foreign keys, and
+confirmed that the active database hash stayed the same. A verified timestamped
+backup was also copied to **iCloud Drive → Cook Book → Recipe Dashboard Backups**.
+Downloading and restoring that copy on the other computer remains unverified.
+Keep the working database local and use iCloud Drive for completed snapshots.

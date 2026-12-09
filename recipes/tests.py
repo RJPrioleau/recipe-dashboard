@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
 from django.db.models.deletion import ProtectedError
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -9,6 +10,8 @@ from .models import Collection, Recipe, Revision, Variant
 
 class RecipeLibraryTests(TestCase):
     def setUp(self):
+        self.user = get_user_model().objects.create_user(username="operator")
+        self.client.force_login(self.user)
         self.collection = Collection.objects.create(name="Sauces")
         self.data = {
             "recipe_name": "Homemade Ranch",
@@ -183,6 +186,7 @@ class RecipeLibraryTests(TestCase):
 
     def test_forms_require_csrf_token(self):
         client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
         self.assertEqual(client.post(reverse("recipes:create"), self.data).status_code, 403)
         self.assertFalse(Recipe.objects.exists())
 
@@ -225,7 +229,9 @@ class RecipeLibraryTests(TestCase):
         revision = Revision.objects.get()
         url = reverse("recipes:restore", args=[revision.pk])
         self.assertEqual(self.client.get(url).status_code, 405)
-        self.assertEqual(Client(enforce_csrf_checks=True).post(url).status_code, 403)
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post(url).status_code, 403)
         self.assertEqual(self.client.post(reverse("recipes:restore", args=[999999])).status_code, 404)
         self.assertEqual(Revision.objects.count(), 1)
 

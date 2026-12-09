@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
@@ -9,6 +10,9 @@ from .models import CookingHistoryEntry, Meal
 
 
 class HomeViewTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_user(username="operator"))
+
     def test_home_page_displays_dashboard_summary(self):
         chicken_alfredo = Meal.objects.create(name="Chicken Alfredo")
         beef_tacos = Meal.objects.create(name="Beef Tacos with Spanish Rice")
@@ -185,6 +189,9 @@ class MarkAsCookedFormTests(TestCase):
 
 
 class MarkAsCookedViewTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_user(username="operator"))
+
     def test_valid_submission_creates_history_and_redirects_home(self):
         meal = Meal.objects.create(name="Beef Stew")
         cooked_on = date(2026, 7, 27)

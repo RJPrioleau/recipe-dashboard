@@ -41,12 +41,17 @@ milestone is the first useful recipe library defined in `docs/PRODUCT.md`:
 - [ ] Shared online access from desktop and Surface with preserved recipe data.
 
 PythonAnywhere's free plan with SQLite is approved for initial shared hosting.
-Deployment, access protection, and backup/restore verification remain unfinished.
+The dashboard and recipe library require sign-in. The 2TEARS Start menu
+launcher opens the local app in Edge and stops its server when the window closes.
+The separate production settings were verified locally, and the operator paused
+PythonAnywhere deployment while using the app locally. A local restore drill
+passed and a verified backup was copied to iCloud Drive. Recovery on the other
+computer remains unverified.
 The approved `recipes` app and multiline preparation entry are implemented
 locally. On 2026-09-07, the operator verified browser entry by copying and
 pasting Wing Ranch, adding Half Batch as a variant, checking that each showed
 its own ingredients, and editing notes to confirm earlier revisions remained
-viewable. Shared deployment, access protection, and backup/restore remain next.
+viewable.
 A names-only catalog is no longer the proposed next slice. Document
 import and the broader meal workflow follow; archive-and-restore is planned
 later, and offline synchronization remains a possible future need.

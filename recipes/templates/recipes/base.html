@@ -14,6 +14,7 @@
         <a href="{% url 'home' %}">Dashboard</a>
         <a href="{% url 'recipes:list' %}">Recipe Library</a>
         <a href="{% url 'recipes:collections' %}">Collections</a>
+        {% include "logout_form.html" %}
     </nav>
     {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}

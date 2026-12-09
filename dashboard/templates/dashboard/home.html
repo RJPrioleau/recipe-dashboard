@@ -12,6 +12,7 @@
         <h1>Recipe Dashboard</h1>
         <p>Choose what to cook next.</p>
         <p><a href="{% url 'recipes:list' %}">Open Recipe Library</a></p>
+        {% include "logout_form.html" %}
 
         {% if messages %}
             <div class="messages">

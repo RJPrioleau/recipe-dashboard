@@ -6,6 +6,12 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added separate production settings for PythonAnywhere with an external
+  secret, an explicit host and SQLite path, secure cookies, and collected static files.
+
+- Added Django sign-in and sign-out for the dashboard and recipe library,
+  including protection for direct links and write actions.
+
 - Added the user-written SQLite backup script with timestamped, Git-ignored
   local backups. Initial backup integrity/content verified; database restore
   exercise deferred while the operator continues recipe entry.

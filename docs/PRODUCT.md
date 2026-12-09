@@ -191,9 +191,9 @@ collection renames do not create preparation revisions. Recipe/variant renaming,
 changing the default, history comparison, and archival controls are
 not implemented in this slice.
 
-This slice runs against the local development database. Shared hosting, login
-protection, and a tested downloadable backup/restore workflow remain prerequisites
-for transferring the working collection to the online app.
+This slice runs against the local development database and uses Django sign-in
+for the dashboard and recipe library. Shared hosting and a tested downloadable
+backup and restore workflow remain pending.
 
 ## First Usable Outcome
 
