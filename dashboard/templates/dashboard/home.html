@@ -25,7 +25,7 @@
         <section>
             <h2>Recently Cooked</h2>
             {% if dashboard.last_cooked_meal %}
-                <p>{{ dashboard.last_cooked_meal.name }}</p>
+                <p><a href="{% url 'meal_detail' dashboard.last_cooked_meal.pk %}">{{ dashboard.last_cooked_meal.name }}</a></p>
                 <p>Cooked on {{ dashboard.last_cooked_meal.cooked_on }}</p>
             {% else %}
                 <p>No meals have been marked as cooked yet.</p>
@@ -35,7 +35,7 @@
         <section>
             <h2>Suggested Next Meal</h2>
             {% if dashboard.suggested_meal %}
-                <p>{{ dashboard.suggested_meal.name }}</p>
+                <p><a href="{% url 'meal_detail' dashboard.suggested_meal.pk %}">{{ dashboard.suggested_meal.name }}</a></p>
                 {% if dashboard.suggested_meal.last_cooked_on %}
                     <p>Last cooked on {{ dashboard.suggested_meal.last_cooked_on }}</p>
                 {% else %}
@@ -44,6 +44,18 @@
                 <p>{{ dashboard.suggested_meal.reason }}</p>
             {% else %}
                 <p>No active meals are available for suggestions yet.</p>
+            {% endif %}
+        </section>
+
+        <section>
+            <h2>Saved Meals</h2>
+            <p><a href="{% url 'meal_create' %}">Create a meal</a></p>
+            {% if saved_meals %}
+                <ul>
+                    {% for meal in saved_meals %}
+                        <li><a href="{% url 'meal_detail' meal.pk %}">{{ meal.name }}</a></li>
+                    {% endfor %}
+                </ul>
             {% endif %}
         </section>
 

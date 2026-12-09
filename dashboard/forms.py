@@ -1,8 +1,52 @@
 from datetime import date
 
 from django import forms
+from django.db import transaction
 
-from .models import CookingHistoryEntry, Meal
+from recipes.models import Variant
+
+from .models import CookingHistoryEntry, Meal, MealComponent
+
+
+class SavedMealForm(forms.ModelForm):
+    entree = forms.ModelChoiceField(queryset=Variant.objects.none(), label="Entrée")
+    additional_recipes = forms.ModelMultipleChoiceField(
+        queryset=Variant.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        help_text="Choose at least one recipe other than the entrée.",
+    )
+
+    class Meta:
+        model = Meal
+        fields = ["name"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        choices = Variant.objects.filter(is_default=True).select_related(
+            "recipe",
+        ).order_by("recipe__name", "pk")
+        self.fields["entree"].queryset = choices
+        self.fields["additional_recipes"].queryset = choices
+
+    def clean(self):
+        cleaned = super().clean()
+        entree = cleaned.get("entree")
+        additional = cleaned.get("additional_recipes")
+        if entree and additional is not None and entree in additional:
+            self.add_error("additional_recipes", "The entrée can only appear once in the meal.")
+        return cleaned
+
+    @transaction.atomic
+    def save_meal(self):
+        meal = self.save()
+        MealComponent.objects.bulk_create([
+            MealComponent(meal=meal, variant=self.cleaned_data["entree"], is_entree=True),
+            *[
+                MealComponent(meal=meal, variant=variant)
+                for variant in self.cleaned_data["additional_recipes"]
+            ],
+        ])
+        return meal
 
 
 class MarkAsCookedForm(forms.ModelForm):

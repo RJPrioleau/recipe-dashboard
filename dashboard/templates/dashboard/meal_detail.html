@@ -1,0 +1,20 @@
+{% extends "dashboard/meal_base.html" %}
+
+{% block title %}{{ meal.name }}{% endblock %}
+
+{% block content %}
+    <h1>{{ meal.name }}</h1>
+    <section>
+        <h2>Recipes in this meal</h2>
+        <ul>
+            {% for component in components %}
+                <li>
+                    {% if component.is_entree %}<strong>Entrée</strong>{% endif %}
+                    <a href="{% url 'recipes:variant' component.variant_id %}">{{ component.variant }}</a>
+                </li>
+            {% empty %}
+                <li>No recipes have been added to this meal.</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

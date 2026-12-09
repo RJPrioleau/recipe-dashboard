@@ -1,0 +1,16 @@
+{% extends "dashboard/meal_base.html" %}
+
+{% block title %}Create a meal{% endblock %}
+
+{% block content %}
+    <h1>Create a meal</h1>
+    {% if can_create_meal or form.is_bound %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button type="submit">Save meal</button>
+        </form>
+    {% else %}
+        <p>Add at least two recipes in the <a href="{% url 'recipes:list' %}">Recipe Library</a> before creating a meal.</p>
+    {% endif %}
+{% endblock %}

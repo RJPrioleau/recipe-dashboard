@@ -93,6 +93,15 @@ Read `AGENTS.md` and the repository documentation before making implementation o
 
 Run the dashboard and recipe regression tests with `python manage.py test`.
 
+### Saved meals
+
+From the dashboard, select **Create a meal** under **Saved Meals**. Give it a
+name, pick the entrée, and check one or more additional recipes. Selections use
+each recipe's default preparation. Select a saved meal from the dashboard to
+see its recipes and open their preparation pages. Existing meals recorded before
+this feature can still be suggested and marked as cooked. Their detail pages
+explain when they have no recipes yet.
+
 ## PythonAnywhere production settings
 
 The default development commands continue to use `config.settings`. For the

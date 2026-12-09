@@ -127,6 +127,11 @@ Questions still requiring product decisions:
 
 ## Meal Component
 
+The current local model records the meal, selected default variant, and whether
+the component is the entrée. The entrée appears first, followed by the other
+components in saved order. The creation form requires an entrée and at least
+one different additional recipe.
+
 A meal component connects one recipe variant to a meal.
 
 A meal component identifies:

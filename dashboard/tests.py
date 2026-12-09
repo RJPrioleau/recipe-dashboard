@@ -5,8 +5,81 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
+from recipes.models import Collection, Recipe, Variant
+
 from .forms import MarkAsCookedForm
 from .models import CookingHistoryEntry, Meal
+
+
+class SavedMealTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(username="operator")
+        collection = Collection.objects.create(name="Dinner recipes")
+        chicken = Recipe.objects.create(name="Roast Chicken", collection=collection)
+        cls.entree = Variant.objects.create(recipe=chicken, name="Original", is_default=True)
+        cls.other_variant = Variant.objects.create(recipe=chicken, name="Spicy")
+        rice = Recipe.objects.create(name="Rice", collection=collection)
+        cls.side = Variant.objects.create(recipe=rice, name="Original", is_default=True)
+
+    def setUp(self):
+        self.client.force_login(self.user)
+        self.create_url = reverse("meal_create")
+        self.data = {
+            "name": "Chicken and rice",
+            "entree": self.entree.pk,
+            "additional_recipes": [self.side.pk],
+        }
+
+    def test_create_meal_and_open_its_recipes_from_dashboard(self):
+        response = self.client.post(self.create_url, self.data)
+        meal = Meal.objects.get()
+        detail = reverse("meal_detail", args=[meal.pk])
+        self.assertRedirects(response, detail)
+        self.assertEqual(
+            list(meal.components.values_list("variant_id", "is_entree")),
+            [(self.entree.pk, True), (self.side.pk, False)],
+        )
+        dashboard = self.client.get(reverse("home"))
+        self.assertContains(dashboard, f'href="{self.create_url}"')
+        self.assertContains(dashboard, f'<a href="{detail}">Chicken and rice</a>', html=True, count=2)
+        response = self.client.get(detail)
+        self.assertContains(response, "Entrée")
+        self.assertContains(response, f'href="{reverse("recipes:variant", args=[self.entree.pk])}"')
+        self.assertContains(response, "Roast Chicken")
+        self.assertContains(response, "Rice")
+
+    def test_invalid_composition_does_not_create_meal(self):
+        for changes in (
+            {"additional_recipes": []},
+            {"additional_recipes": [self.entree.pk, self.side.pk]},
+            {"entree": self.other_variant.pk},
+            {"additional_recipes": [self.other_variant.pk]},
+        ):
+            with self.subTest(changes=changes):
+                response = self.client.post(self.create_url, self.data | changes)
+                self.assertEqual(response.status_code, 400)
+                self.assertFalse(Meal.objects.exists())
+
+    def test_legacy_meal_opens_without_components_and_keeps_history(self):
+        meal = Meal.objects.create(name="Legacy dinner")
+        CookingHistoryEntry.objects.create(meal=meal, cooked_on=date.today())
+        detail = reverse("meal_detail", args=[meal.pk])
+        self.assertContains(self.client.get(reverse("home")), f'href="{detail}"')
+        self.assertContains(self.client.get(detail), "No recipes have been added to this meal.")
+        self.assertEqual(meal.cooking_history_entries.count(), 1)
+
+    def test_meal_pages_and_creation_require_sign_in(self):
+        meal = Meal.objects.create(name="Private meal")
+        self.client.logout()
+        for url in (self.create_url, reverse("meal_detail", args=[meal.pk])):
+            with self.subTest(url=url):
+                self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
+        self.assertRedirects(
+            self.client.post(self.create_url, self.data),
+            f"{reverse('login')}?next={self.create_url}",
+        )
+        self.assertEqual(Meal.objects.count(), 1)
 
 
 class HomeViewTests(TestCase):

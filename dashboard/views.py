@@ -2,11 +2,11 @@ from datetime import date
 
 from django.contrib import messages
 from django.db.models import F, Max
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import date_format
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .forms import MarkAsCookedForm
+from .forms import MarkAsCookedForm, SavedMealForm
 from .models import CookingHistoryEntry, Meal
 
 
@@ -26,6 +26,7 @@ def _get_dashboard():
 
     if last_history_entry:
         dashboard["last_cooked_meal"] = {
+            "pk": last_history_entry.meal_id,
             "name": last_history_entry.meal.name,
             "cooked_on": last_history_entry.cooked_on,
         }
@@ -37,6 +38,7 @@ def _get_dashboard():
         )
 
         dashboard["suggested_meal"] = {
+            "pk": suggested_meal.pk,
             "name": suggested_meal.name,
             "last_cooked_on": suggested_last_cooked_on,
             "reason": (
@@ -63,6 +65,9 @@ def _render_home(request, mark_as_cooked_form=None, status=200):
         {
             "dashboard": dashboard,
             "mark_as_cooked_form": mark_as_cooked_form,
+            "saved_meals": Meal.objects.filter(
+                is_active=True, components__isnull=False,
+            ).distinct(),
         },
         status=status,
     )
@@ -70,6 +75,28 @@ def _render_home(request, mark_as_cooked_form=None, status=200):
 
 def home(request):
     return _render_home(request)
+
+
+@require_http_methods(["GET", "POST"])
+def meal_create(request):
+    form = SavedMealForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        meal = form.save_meal()
+        return redirect("meal_detail", pk=meal.pk)
+
+    return render(request, "dashboard/meal_form.html", {
+        "form": form,
+        "can_create_meal": form.fields["entree"].queryset.count() >= 2,
+    }, status=400 if form.is_bound else 200)
+
+
+@require_GET
+def meal_detail(request, pk):
+    meal = get_object_or_404(Meal, pk=pk)
+    return render(request, "dashboard/meal_detail.html", {
+        "meal": meal,
+        "components": meal.components.select_related("variant__recipe"),
+    })
 
 
 @require_POST

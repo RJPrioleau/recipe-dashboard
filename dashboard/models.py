@@ -14,6 +14,24 @@ class Meal(models.Model):
         return self.name
 
 
+class MealComponent(models.Model):
+    meal = models.ForeignKey(Meal, on_delete=models.CASCADE, related_name="components")
+    variant = models.ForeignKey("recipes.Variant", on_delete=models.PROTECT)
+    is_entree = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-is_entree", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["meal", "variant"], name="unique_variant_per_meal",
+            ),
+            models.UniqueConstraint(
+                fields=["meal"], condition=models.Q(is_entree=True),
+                name="one_entree_per_meal",
+            ),
+        ]
+
+
 class CookingHistoryEntry(models.Model):
     meal = models.ForeignKey(Meal, on_delete=models.PROTECT, related_name="cooking_history_entries")
     cooked_on = models.DateField()

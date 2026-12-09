@@ -6,6 +6,9 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added saved meals with an entrée and at least one additional recipe, plus
+  dashboard links to meal details and their preparations.
+
 - Added separate production settings for PythonAnywhere with an external
   secret, an explicit host and SQLite path, secure cookies, and collected static files.
 
