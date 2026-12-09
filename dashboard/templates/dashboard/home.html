@@ -42,6 +42,16 @@
                     <p>This meal has not been cooked yet.</p>
                 {% endif %}
                 <p>{{ dashboard.suggested_meal.reason }}</p>
+                {% if suggestion_page.has_next %}
+                    <form method="get" action="{% url 'home' %}">
+                        <button type="submit" name="suggestion" value="{{ suggestion_page.next_page_number }}">Suggest Another Meal</button>
+                    </form>
+                {% else %}
+                    <p>You’ve seen all the meal options.</p>
+                    {% if suggestion_page.has_previous %}
+                        <p><a href="{% url 'home' %}">Start over</a></p>
+                    {% endif %}
+                {% endif %}
             {% else %}
                 <p>No active meals are available for suggestions yet.</p>
             {% endif %}
@@ -65,7 +75,7 @@
         <section>
             <h2>Mark as Cooked</h2>
 
-            <form method="post" action="{% url 'mark_as_cooked' %}">
+            <form method="post" action="{% url 'mark_as_cooked' %}{% if suggestion_page.has_previous %}?suggestion={{ suggestion_page.number }}{% endif %}">
                 {% csrf_token %}
                 {{ mark_as_cooked_form.as_p }}
                 <button type="submit">Mark as Cooked</button>

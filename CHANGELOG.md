@@ -11,6 +11,9 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added Suggest Another Meal to browse eligible meals in rank order without
+  recording cooking history.
+
 - Added Edit Meal for updating names and recipes, including filling in older
   meals while preserving their cooking history.
 

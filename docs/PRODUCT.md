@@ -68,6 +68,11 @@ The current dashboard suggestion uses a simple, deterministic recency rule:
 6. Break equal-date ties alphabetically.
 7. When only one eligible meal exists, suggest it even if it is the most recently cooked meal.
 
+**Suggest Another Meal** shows the next eligible meal in this order and
+preselects it in Mark as Cooked. Browsing suggestions does not record a
+cooking event. The dashboard indicates when the last eligible option is shown
+and lets the operator return to the first suggestion.
+
 This is the approved rule for the current dashboard slice, not the final
 recommendation strategy. Future pantry and food-waste work may prioritize meals
 that use recently purchased ingredients or ingredients that should be used

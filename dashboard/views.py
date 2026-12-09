@@ -1,6 +1,7 @@
 from datetime import date
 
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db.models import Exists, F, Max, OuterRef
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import date_format
@@ -10,17 +11,19 @@ from .forms import MarkAsCookedForm, SavedMealForm
 from .models import CookingHistoryEntry, Meal, MealComponent
 
 
-def _get_dashboard():
+def _get_dashboard(suggestion_number):
     last_history_entry = CookingHistoryEntry.objects.select_related("meal").first()
-    suggested_meal = (
-        Meal.objects.filter(is_active=True)
-        .annotate(
-            has_recipes=Exists(MealComponent.objects.filter(meal_id=OuterRef("pk"))),
-            last_cooked_on=Max("cooking_history_entries__cooked_on"),
-        )
-        .order_by("-has_recipes", F("last_cooked_on").asc(nulls_first=True), "name")
-        .first()
+    active_meals = Meal.objects.filter(is_active=True)
+    meals_with_recipes = active_meals.filter(
+        Exists(MealComponent.objects.filter(meal_id=OuterRef("pk"))),
     )
+    prefer_meals_with_recipes = meals_with_recipes.exists()
+    eligible_meals = meals_with_recipes if prefer_meals_with_recipes else active_meals
+    ranked_meals = eligible_meals.annotate(
+        last_cooked_on=Max("cooking_history_entries__cooked_on"),
+    ).order_by(F("last_cooked_on").asc(nulls_first=True), "name", "pk")
+    suggestion_page = Paginator(ranked_meals, 1).get_page(suggestion_number)
+    suggested_meal = next(iter(suggestion_page), None)
 
     dashboard: dict[str, dict[str, object] | None] = {
         "last_cooked_meal": None,
@@ -39,24 +42,26 @@ def _get_dashboard():
             suggested_meal,
             "last_cooked_on",
         )
-        recipe_scope = " with recipes attached" if suggested_meal.has_recipes else ""
+        recipe_scope = " with recipes attached" if prefer_meals_with_recipes else ""
+        if suggested_last_cooked_on is None:
+            reason = f"This active meal{recipe_scope} has not been cooked yet."
+        elif suggestion_page.number == 1:
+            reason = f"This active meal{recipe_scope} was cooked least recently."
+        else:
+            reason = f"This is the next option in recency order for active meals{recipe_scope}."
 
         dashboard["suggested_meal"] = {
             "pk": suggested_meal.pk,
             "name": suggested_meal.name,
             "last_cooked_on": suggested_last_cooked_on,
-            "reason": (
-                f"This active meal{recipe_scope} has not been cooked yet."
-                if suggested_last_cooked_on is None
-                else f"This active meal{recipe_scope} was cooked least recently."
-            ),
+            "reason": reason,
         }
 
-    return dashboard, suggested_meal
+    return dashboard, suggested_meal, suggestion_page
 
 
 def _render_home(request, mark_as_cooked_form=None, status=200):
-    dashboard, suggested_meal = _get_dashboard()
+    dashboard, suggested_meal, suggestion_page = _get_dashboard(request.GET.get("suggestion", 1))
 
     if mark_as_cooked_form is None:
         mark_as_cooked_form = MarkAsCookedForm(
@@ -69,6 +74,7 @@ def _render_home(request, mark_as_cooked_form=None, status=200):
         {
             "dashboard": dashboard,
             "mark_as_cooked_form": mark_as_cooked_form,
+            "suggestion_page": suggestion_page,
             "saved_meals": Meal.objects.all(),
         },
         status=status,

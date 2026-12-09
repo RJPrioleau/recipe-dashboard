@@ -98,6 +98,35 @@ class SavedMealTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertEqual(response.context["dashboard"]["suggested_meal"]["pk"], chicken.pk)
 
+    def test_browse_ranked_suggestions_without_recording_cooking_history(self):
+        for name in ("Chicken dinner", "Rice dinner", "Salad dinner"):
+            self.client.post(self.create_url, self.data | {"name": name})
+        chicken, rice, salad = Meal.objects.all()
+        Meal.objects.create(name="Name-only dinner")
+        history = CookingHistoryEntry.objects.create(meal=rice, cooked_on=date.today())
+        home = reverse("home")
+
+        for position, meal in enumerate((chicken, salad, rice), start=1):
+            with self.subTest(position=position):
+                response = self.client.get(home, {"suggestion": position})
+                self.assertEqual(response.context["dashboard"]["suggested_meal"]["pk"], meal.pk)
+                self.assertEqual(response.context["mark_as_cooked_form"]["meal"].value(), meal.pk)
+                if position < 3:
+                    self.assertContains(response, "Suggest Another Meal")
+                    self.assertContains(response, f'name="suggestion" value="{position + 1}"')
+                else:
+                    self.assertContains(response, "You’ve seen all the meal options.")
+                    self.assertContains(response, f'<a href="{home}">Start over</a>', html=True)
+                    self.assertNotContains(response, "Suggest Another Meal")
+
+        invalid = self.client.post(
+            f'{reverse("mark_as_cooked")}?suggestion=3',
+            {"meal": rice.pk, "cooked_on": date.today() + timedelta(days=1)},
+        )
+        self.assertEqual(invalid.status_code, 400)
+        self.assertEqual(invalid.context["dashboard"]["suggested_meal"]["pk"], rice.pk)
+        self.assertEqual(list(CookingHistoryEntry.objects.all()), [history])
+
     def test_legacy_meal_opens_without_components_and_keeps_history(self):
         meal = Meal.objects.create(name="Legacy dinner")
         CookingHistoryEntry.objects.create(meal=meal, cooked_on=date.today())
@@ -173,6 +202,14 @@ class SavedMealTests(TestCase):
 class HomeViewTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_user(username="operator"))
+
+    def test_single_eligible_suggestion_shows_end_of_options(self):
+        meal = Meal.objects.create(name="Only active dinner")
+        Meal.objects.create(name="Inactive dinner", is_active=False)
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.context["dashboard"]["suggested_meal"]["pk"], meal.pk)
+        self.assertContains(response, "You’ve seen all the meal options.")
+        self.assertNotContains(response, "Suggest Another Meal")
 
     def test_home_page_displays_dashboard_summary(self):
         chicken_alfredo = Meal.objects.create(name="Chicken Alfredo")

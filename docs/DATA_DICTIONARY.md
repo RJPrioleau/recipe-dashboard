@@ -591,10 +591,12 @@ prefers never-cooked meals and then meals cooked least recently. Alphabetical
 order breaks ties. This rule may later incorporate pantry availability,
 recent grocery purchases, and food-waste priorities.
 
+The operator can browse eligible suggestions in order until the dashboard
+shows the last option. Browsing does not change cooking history.
+
 Questions still requiring product decisions:
 
 - How suggestion selection evolves beyond the current recency-based rule
-- Whether the operator can request another suggestion
 - Whether dismissed suggestions are remembered
 - What happens when no cooking history exists
 
