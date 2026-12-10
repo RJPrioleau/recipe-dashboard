@@ -449,6 +449,10 @@ Independent household-member accounts are not required.
 
 A meal rating records the operator’s assessment of a cooked meal.
 
+The current rating is an optional whole number from 1 to 5 stored on each
+cooking history entry. The operator can update or clear it on that record.
+The current suggestion rule does not use ratings.
+
 Ratings may support:
 
 - Meal filtering
@@ -458,9 +462,6 @@ Ratings may support:
 
 Questions still requiring product decisions:
 
-- Rating scale
-- Whether ratings are required
-- Whether each cooking event can have its own rating
 - Whether the meal also has an overall calculated rating
 
 The first usable version rates meals only. Rating individual recipes or variants is a possible later capability.

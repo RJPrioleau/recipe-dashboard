@@ -37,6 +37,9 @@ class CookingHistoryEntry(models.Model):
     cooked_on = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
     meal_name_at_start = models.CharField(max_length=200, blank=True)
+    rating = models.PositiveSmallIntegerField(
+        choices=[(value, str(value)) for value in range(1, 6)], blank=True, null=True,
+    )
 
     class Meta:
         ordering = ["-cooked_on", "-created_at"]
@@ -46,6 +49,10 @@ class CookingHistoryEntry(models.Model):
             models.UniqueConstraint(
                 fields=["meal", "cooked_on"],
                 name="unique_cooking_history_meal_date",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(rating__isnull=True) | models.Q(rating__range=(1, 5)),
+                name="cooking_history_rating_1_to_5",
             ),
         ]
 

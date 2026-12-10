@@ -11,6 +11,8 @@ This file records meaningful changes to Recipe Dashboard.
 
 ### Added
 
+- Added optional 1–5 ratings on cooking records.
+
 - Cooking history now preserves the preparations selected at Start Cooking
   when the operator selects Finish Cooking.
 

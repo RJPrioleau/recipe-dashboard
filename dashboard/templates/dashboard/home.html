@@ -27,6 +27,7 @@
             {% if dashboard.last_cooked_meal %}
                 <p><a href="{% url 'meal_detail' dashboard.last_cooked_meal.pk %}">{{ dashboard.last_cooked_meal.name }}</a></p>
                 <p>Cooked on {{ dashboard.last_cooked_meal.cooked_on }}</p>
+                <p><a href="{% url 'cooking_record' dashboard.last_cooked_meal.pk dashboard.last_cooked_meal.entry_pk %}">View Cooking Record</a></p>
             {% else %}
                 <p>No meals have been marked as cooked yet.</p>
             {% endif %}

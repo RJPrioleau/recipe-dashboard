@@ -125,6 +125,11 @@ does not record a meal. Open a date under **Cooking History** on the meal page
 to see the recorded preparations and view their revisions. Repeated finishes
 on the same day preserve the first recorded preparations.
 
+On a cooking record, choose a **Meal Rating** from 1 to 5 and select
+**Save Rating**. To remove a rating, choose the blank option and save again.
+Use **View Cooking Record** under **Recently Cooked** to rate or revisit
+your latest entry. Ratings are optional and do not affect meal suggestions.
+
 ### Half-batch preview
 
 Open a recipe preparation and select **Preview Half Batch**. The preview

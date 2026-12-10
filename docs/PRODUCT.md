@@ -289,6 +289,10 @@ Cooking History links to past preparations, which remain available after
 later edits. Finishing can add preparations to a same-day entry that had
 none. A completed record retains its first captured preparations.
 
+Each cooking record can have an optional 1–5 meal rating. The operator can
+view, change, or clear that rating from the record. Ratings do not affect
+the dashboard's current suggestion rule.
+
 - A cooking session represents the active preparation of one selected meal.
 - Cooking steps are displayed in a suggested order, but the operator may move freely among recipes and steps.
 - Completing every checkbox is not required.
@@ -394,7 +398,7 @@ Items in this section are not automatically approved for later development.
 - External recipe access method
 - Recipe archiving behavior
 - Recipe deletion behavior
-- Meal rating scale and whether recipe-level ratings belong in a later version
+- Whether recipe-level ratings belong in a later version
 - Suggestion behavior beyond the current recency-based dashboard rule
 - Recipe scaling normalization and exception rules
 - Exact imported-document extraction and review behavior

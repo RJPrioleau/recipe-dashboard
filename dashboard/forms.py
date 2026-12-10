@@ -63,6 +63,12 @@ class SavedMealForm(forms.ModelForm):
         return meal
 
 
+class CookingRecordRatingForm(forms.ModelForm):
+    class Meta:
+        model = CookingHistoryEntry
+        fields = ["rating"]
+
+
 class MarkAsCookedForm(forms.ModelForm):
     cooked_on = forms.DateField(
         initial=date.today,

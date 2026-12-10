@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from recipes.models import Revision
 
-from .forms import MarkAsCookedForm, SavedMealForm
+from .forms import CookingRecordRatingForm, MarkAsCookedForm, SavedMealForm
 from .models import CookedPreparation, CookingHistoryEntry, Meal, MealComponent
 
 
@@ -42,6 +42,7 @@ def _get_dashboard(suggestion_number):
     if last_history_entry:
         dashboard["last_cooked_meal"] = {
             "pk": last_history_entry.meal_id,
+            "entry_pk": last_history_entry.pk,
             "name": last_history_entry.meal_name_at_start or last_history_entry.meal.name,
             "cooked_on": last_history_entry.cooked_on,
         }
@@ -234,16 +235,23 @@ def finish_cooking(request, pk):
     return redirect("home")
 
 
-@require_GET
+@require_http_methods(["GET", "POST"])
 def cooking_record(request, pk, entry_pk):
     entry = get_object_or_404(
         CookingHistoryEntry.objects.select_related("meal"), pk=entry_pk, meal_id=pk,
     )
+    form = CookingRecordRatingForm(request.POST if request.method == "POST" else None, instance=entry)
+    if request.method == "POST" and form.is_valid():
+        form.save(commit=False).save(update_fields=["rating"])
+        messages.success(request, "Rating saved." if entry.rating is not None else "Rating cleared.")
+        return redirect("cooking_record", pk=pk, entry_pk=entry_pk)
+
     return render(request, "dashboard/cooking_record.html", {
         "entry": entry,
         "meal_name": entry.meal_name_at_start or entry.meal.name,
         "preparations": entry.preparations.all(),
-    })
+        "rating_form": form,
+    }, status=400 if form.is_bound else 200)
 
 
 @require_POST

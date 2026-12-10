@@ -7,6 +7,19 @@
     <p>Cooked on {{ entry.cooked_on }}.</p>
     <p><a href="{% url 'meal_detail' entry.meal_id %}">Back to meal</a></p>
     <section>
+        <h2>Meal Rating</h2>
+        {% if entry.rating is not None %}
+            <p>Rated {{ entry.rating }} out of 5.</p>
+        {% else %}
+            <p>No rating yet.</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {{ rating_form.as_p }}
+            <button type="submit">Save Rating</button>
+        </form>
+    </section>
+    <section>
         <h2>Preparations used</h2>
         {% if preparations %}
             <ul>

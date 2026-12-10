@@ -369,6 +369,60 @@ class SavedMealTests(TestCase):
         self.assertEqual(Meal.objects.count(), 1)
 
 
+class CookingRecordRatingTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_user(username="operator"))
+        self.meal = Meal.objects.create(name="Roast chicken")
+        self.entry = CookingHistoryEntry.objects.create(meal=self.meal, cooked_on=date.today())
+        self.record = reverse("cooking_record", args=[self.meal.pk, self.entry.pk])
+
+    def test_can_save_change_and_clear_rating_on_one_cooking_record(self):
+        older = CookingHistoryEntry.objects.create(
+            meal=self.meal, cooked_on=date.today() - timedelta(days=1), rating=2,
+        )
+        self.assertContains(self.client.get(self.record), "No rating yet.")
+        self.assertContains(self.client.get(reverse("home")), f'href="{self.record}"')
+        for rating in (1, 5):
+            with self.subTest(rating=rating):
+                self.assertRedirects(self.client.post(self.record, {"rating": rating}), self.record)
+                self.assertContains(self.client.get(self.record), f"Rated {rating} out of 5.")
+                self.entry.refresh_from_db()
+                self.assertEqual(self.entry.rating, rating)
+
+        self.assertRedirects(self.client.post(self.record, {"rating": ""}), self.record)
+        self.assertContains(self.client.get(self.record), "No rating yet.")
+        self.entry.refresh_from_db()
+        self.assertIsNone(self.entry.rating)
+        older.refresh_from_db()
+        self.assertEqual(older.rating, 2)
+
+    def test_invalid_rating_leaves_saved_value_and_suggestions_intact(self):
+        other = Meal.objects.create(name="Rice dinner")
+        old_entry = CookingHistoryEntry.objects.create(
+            meal=other, cooked_on=date.today() - timedelta(days=1), rating=1,
+        )
+        self.client.post(self.record, {"rating": 5})
+        for value in (0, 6, "3.5"):
+            with self.subTest(value=value):
+                self.assertEqual(self.client.post(self.record, {"rating": value}).status_code, 400)
+        self.entry.refresh_from_db()
+        self.assertEqual(self.entry.rating, 5)
+        home = self.client.get(reverse("home"))
+        self.assertEqual(home.context["dashboard"]["suggested_meal"]["pk"], old_entry.meal_id)
+
+    def test_rating_write_requires_sign_in_and_csrf(self):
+        self.client.logout()
+        self.assertRedirects(
+            self.client.post(self.record, {"rating": 5}),
+            f"{reverse('login')}?next={self.record}",
+        )
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(get_user_model().objects.get(username="operator"))
+        self.assertEqual(client.post(self.record, {"rating": 5}).status_code, 403)
+        self.entry.refresh_from_db()
+        self.assertIsNone(self.entry.rating)
+
+
 class HomeViewTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_user(username="operator"))
